@@ -17,10 +17,10 @@
   const chapters = {
     "0": { index: "开场", name: "", short: "开场" },
     "1": { index: "并行仿真", name: "", short: "并行仿真" },
-    "2": { index: "视觉", name: "", short: "视觉" },
-    "3": { index: "奖励", name: "", short: "奖励" },
+    "2": { index: "视觉感知", name: "", short: "视觉感知" },
+    "3": { index: "奖励设计", name: "", short: "奖励设计" },
     "4": { index: "世界模型", name: "", short: "世界模型" },
-    "5": { index: "真机", name: "", short: "真机" },
+    "5": { index: "真机迁移", name: "", short: "真机迁移" },
     "6": { index: "场景与应用", name: "", short: "场景与应用" }
   };
 
@@ -97,7 +97,7 @@
   const MOTION_OK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const CASCADE = ".gal figure, .crd > div, .tl > div, .pts li, .tb tr, .shot, .ph, .cell, .pane, .col, .step, .strobe figure, .duo figure, .stat, .score li, .knob, .todo li, .glabel, .lane, .pill, .data-table tr, .num-list > li, .dot-list > li, .rssm-row, .zero, .qr, .vcap";
   const UNIT = [
-    ".mapnav", ".sub", ".eqn", ".note", ".dg", ".climb", ".cv-kick", ".cv-sub", ".cv-who", ".legend", ".again", ".again-t", ".inset", ".pass", ".axis1", ".nextup", ".src", ".tag", ".scene", ".band",
+    ".mapnav", ".sub", ".focus-text", ".note", ".dg", ".climb", ".cv-kick", ".cv-sub", ".cv-who", ".legend", ".again", ".again-t", ".inset", ".pass", ".axis1", ".nextup", ".src", ".tag", ".scene", ".band",
     ".eyebrow", "h1", "h2", ".lede", ".cover-kicker", ".cover-q", ".cover-rule", ".cover-who", ".cover-with", ".cover-foot",
     ".about-copy > p", ".about-visual", ".frontier .more", ".session-band",
     ".vtile", ".zoomable", ".fig figcaption", ".f3-legend", ".wm-scale",
@@ -115,7 +115,7 @@
     if (el.matches("h1, h2, .thanks-word")) return "title";
     if (el.matches(".cover-rule")) return "draw";
     if (el.matches(".play-overlay .pg")) return "pop";
-    if (el.matches(".gal figure, .shot, .ph, .tb tr, .dg, .eqn, .note, .cell, .pane, .col, .scene, .band, .again, .src, .tag, .mapnav, .again-t, .axis1, .pass, .glabel")) return "fade";
+    if (el.matches(".gal figure, .shot, .ph, .tb tr, .dg, .focus-text, .note, .cell, .pane, .col, .scene, .band, .again, .src, .tag, .mapnav, .again-t, .axis1, .pass, .glabel")) return "fade";
     if (el.matches(".pts li, .score li, .todo li, .lane")) return "slide";
     if (el.matches(".crd > div, .tl > div, .step, .stat, .knob, .strobe figure, .duo figure, .inset, .climb")) return "lift";
     if (el.matches(".vtile, .zoomable, .about-visual")) return "mask";
@@ -223,7 +223,7 @@
     $("top-progress-fill").style.transform = `scaleX(${(current + 1) / total})`;
     prevButton.disabled = current === 0;
     nextButton.disabled = current === total - 1;
-    document.title = (!SLIDES_WINDOW && document.documentElement.classList.contains("is-handed-off")) ? "后台页，不要共享" : "走好楼梯 · 幻灯片";
+    document.title = (!SLIDES_WINDOW && document.documentElement.classList.contains("is-handed-off")) ? "演讲后台 · 请勿共享" : "走好楼梯 · 幻灯片";
     dialogNav.querySelectorAll(".dialog-link").forEach((a) => {
       const on = Number(a.dataset.goto) - 1 === current;
       a.classList.toggle("is-current", on);
@@ -321,7 +321,7 @@
     const on = Boolean(document.fullscreenElement);
     document.documentElement.classList.toggle("is-fullscreen", on);
     $("fullscreen-button").setAttribute("aria-pressed", String(on));
-    $("fullscreen-label").textContent = on ? "退出" : "全屏";
+    $("fullscreen-label").textContent = on ? "退出全屏" : "全屏";
     requestAnimationFrame(fit);
   });
 
@@ -334,8 +334,8 @@
     const table = card.querySelector(".chart-table");
     const cats = ["楼梯", "断桥", "梅花桩", "独木桥"];
     const series = [
-      { name: "只用 PPO", color: "#8d857a", v: [89.9, 0.0, 0.0, 0.0] },
-      { name: "加上世界模型", color: "var(--s-wm)", v: [94.0, 96.0, 96.9, 92.1] }
+      { name: "PPO 基线", color: "#8d857a", v: [89.9, 0.0, 0.0, 0.0] },
+      { name: "WM-LOCO", color: "var(--s-wm)", v: [94.0, 96.0, 96.9, 92.1] }
     ];
     const W = 720, H = 470, L = 48, R = 6, T = 40, B = 46;
     const ph = H - T - B, pw = W - L - R;
@@ -524,7 +524,7 @@
     }
     pvWin = w;
     const d = w.document;
-    d.title = "讲稿（只有你看得到）";
+    d.title = "讲稿 · 演讲者视图";
     const css = d.createElement("link");
     css.rel = "stylesheet";
     css.href = new URL("styles.css", location.href).href;
@@ -534,11 +534,11 @@
     d.body.innerHTML = `
       <div class="pv pv--float">
         <div class="pv-top"><span class="pv-n" id="pv-n"></span>
-          <span class="pv-clock"><span>已讲 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>现在 <b id="pv-now"></b></span></span></div>
+          <span class="pv-clock"><span>总用时 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>当前时间 <b id="pv-now"></b></span></span></div>
         <div class="pv-bar"><span class="pv-title" id="pv-title"></span>
-          <button id="pv-prev" title="上一页">←</button><button id="pv-next-b" title="下一页">→</button><button id="pv-lang" hidden></button><button id="pv-size" title="字号">A±</button><button id="pv-reset" title="计时清零">⟲</button></div>
+          <button id="pv-prev" title="上一页">←</button><button id="pv-next-b" title="下一页">→</button><button id="pv-lang" hidden></button><button id="pv-size" title="字号">A±</button><button id="pv-reset" title="重置计时">⟲</button></div>
         <div class="pv-notes" id="pv-notes"></div>
-        <div class="pv-foot"><div class="pv-frame pv-next" id="pv-nx" title="点一下翻到下一页"></div>
+        <div class="pv-foot"><div class="pv-frame pv-next" id="pv-nx" title="点击进入下一页"></div>
           <div class="pv-nt"><p class="pv-lab">下一页</p><span id="pv-nexttitle"></span></div></div>
       </div>`;
     wirePresenter(d);
@@ -550,16 +550,16 @@
     if (!pvWin) return;
     const d = pvWin.document;
     d.open();
-    d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>演讲者视图（只有你看得到）</title>
+    d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>演讲者视图 · 请勿共享</title>
       <base href="${location.href.replace(/#.*$/, "")}"><link rel="stylesheet" href="styles.css"><style>${PV_CSS}</style></head><body>
       <div class="pv">
         <div class="pv-top"><span class="pv-n" id="pv-n"></span><span class="pv-title" id="pv-title"></span>
-          <span class="pv-clock"><span>已讲 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>现在 <b id="pv-now"></b></span></span>
-          <button id="pv-prev">←</button><button id="pv-next-b">→</button><button id="pv-lang" hidden></button><button id="pv-size">A±</button><button id="pv-reset" title="计时清零">⟲</button></div>
+          <span class="pv-clock"><span>总用时 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>当前时间 <b id="pv-now"></b></span></span>
+          <button id="pv-prev">←</button><button id="pv-next-b">→</button><button id="pv-lang" hidden></button><button id="pv-size">A±</button><button id="pv-reset" title="重置计时">⟲</button></div>
         <div class="pv-main">
           <div class="pv-left">
-            <div><p class="pv-lab">观众正在看这一页</p><div class="pv-frame cur" id="pv-cur"></div></div>
-            <div><p class="pv-lab">下一页</p><div class="pv-frame pv-next" id="pv-nx"></div><p class="pv-hint">两个窗口都能翻页：← →、翻页笔。空格播放或暂停视频。幻灯片窗口按 H 隐藏上下栏</p></div>
+            <div><p class="pv-lab">当前幻灯片</p><div class="pv-frame cur" id="pv-cur"></div></div>
+            <div><p class="pv-lab">下一页</p><div class="pv-frame pv-next" id="pv-nx"></div><p class="pv-hint">按 ← → 或使用翻页笔切换页面 · 空格播放或暂停视频 · 在幻灯片窗口按 H 显示或隐藏工具栏</p></div>
           </div>
           <div class="pv-notes" id="pv-notes"></div>
         </div>
@@ -634,7 +634,7 @@
     const box = d.getElementById("pv-notes");
     box.replaceChildren();
     const paras = [];
-    (notesOf(current) || "（这一页没有讲稿）").split(/\n\s*\n/).forEach((para) => {
+    (notesOf(current) || "（本页无讲稿）").split(/\n\s*\n/).forEach((para) => {
       const lines = para.split("\n");
       const cue = [];
       while (lines.length && /^\[/.test(lines[0])) cue.push(lines.shift());   // [m:ss] / [HOST …] cue lines
@@ -674,7 +674,7 @@
     if (PUBLIC) return;
     floatHint = document.createElement("div");
     floatHint.className = "float-hint";
-    floatHint.innerHTML = "<kbd>S</kbd><span>按 S 打开讲稿</span><small>浮在旁边，只有你看得到</small>";
+    floatHint.innerHTML = "<kbd>S</kbd><span>按 S 打开演讲者视图</span><small>共享时请仅选择幻灯片窗口</small>";
     document.body.appendChild(floatHint);
     setTimeout(hideFloatHint, 25000);
   }

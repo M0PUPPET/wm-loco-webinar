@@ -1032,9 +1032,12 @@ h2.thanks { font-size: 80px; line-height: 1.16; font-weight: 700; letter-spacing
 .fx-copy--d .sub { margin-top: 10px; font-size: 19px; line-height: 1.55; max-width: 1088px; }
 .mapnav { gap: 15px; font-size: 14px; }
 .box { position: absolute; margin: 0; }
-.eqn { font: 400 21px/1.6 "Deck Math", "Cambria Math", "STIX Two Text", Georgia, var(--sans); color: #fff; background: rgba(243,238,228,.07); border-left: 3px solid var(--hot); padding: 12px 18px; border-radius: 0 3px 3px 0; }
-.eqn i { font-style: italic; } .eqn .c { color: var(--hot); } .eqn .g { color: var(--good); }
-.eqn small { display: block; font: 400 15px/1.55 var(--sans); color: rgba(243,238,228,.7); margin-top: 4px; }
+.focus-text { margin: 0; font: 400 17px/1.55 var(--sans); color: rgba(243,238,228,.86); background: rgba(243,238,228,.065); border-left: 3px solid var(--hot); padding: 13px 18px; border-radius: 0 3px 3px 0; }
+.focus-text b { display: block; font-size: 20px; line-height: 1.4; margin-bottom: 4px; color: #fff; }
+.focus-text strong { color: var(--hot); }
+.focus-text.compact { padding-block: 11px; }
+.dr-note { padding: 16px 20px; }
+.gap-note, .dr-note { text-wrap: balance; }
 .pts { list-style: none; margin: 0; padding: 0; }
 .pts li { padding: 11px 0; border-top: 1px solid rgba(243,238,228,.16); font-size: 17px; line-height: 1.55; color: rgba(243,238,228,.8); }
 .pts li b { display: block; font-size: 20px; line-height: 1.4; color: #fff; }
@@ -1043,7 +1046,7 @@ h2.thanks { font-size: 80px; line-height: 1.16; font-weight: 700; letter-spacing
 .tb th { text-align: left; font-size: 14.5px; font-weight: 700; color: rgba(243,238,228,.6); padding: 0 12px 8px 0; border-bottom: 1px solid rgba(243,238,228,.35); }
 .tb td { padding: 8px 12px 8px 0; border-bottom: 1px solid rgba(243,238,228,.13); vertical-align: top; }
 .tb td:first-child { color: #fff; font-weight: 700; white-space: nowrap; }
-.tb tr.on td { background: rgba(255,106,61,.13); } .tb tr.on td:first-child { box-shadow: inset 3px 0 0 var(--hot); padding-left: 10px; }
+.tb tr.on td { background: rgba(255,106,61,.13); } .tb tr.on td:first-child { background: linear-gradient(90deg, var(--hot) 3px, rgba(255,106,61,.13) 3px); padding-left: 10px; }
 .tb .p { color: var(--good); font-weight: 700; } .tb .m { color: var(--bad); font-weight: 700; } .tb .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tb--s { font-size: 15px; } .tb--s td { padding: 5px 10px 5px 0; }
 .tb .grp td { color: var(--hot); font-size: 14.5px; font-weight: 700; padding-top: 10px; }
@@ -1088,6 +1091,20 @@ h2.thanks { font-size: 80px; line-height: 1.16; font-weight: 700; letter-spacing
 .fx--dn video { transform: translateY(2%); }
 .fx--dn video { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%); mask-image: linear-gradient(180deg, transparent 0, #000 14%); }
 .tbbg { background: rgba(10,8,7,.82); border: 1px solid rgba(243,238,228,.12); border-radius: 6px; padding: 8px 16px 10px; }
+
+.terrain-wall { top: 145px; bottom: 24px; grid-template-columns: repeat(5,minmax(0,1fr)); grid-template-rows: repeat(4,minmax(0,1fr)); gap: 8px; }
+.terrain-wall figcaption { text-shadow: 0 1px 3px #080605; padding: 14px 10px 6px; }
+
+/* Spacing for the 39-page deck. */
+#slide-08 .pts li { padding-block: 8px; }
+#slide-12 .tb td { padding-block: 12px; }
+#slide-15 .pts li { padding-block: 15px; }
+#slide-18 .tb td { padding-block: 13px; }
+#slide-19 .pts li, #slide-21 .pts li { padding-block: 9px; }
+#slide-24 .dg text.h, #slide-25 .dg text.h { font-size: 16px; }
+#slide-25 .crd > div { padding-block: 11px; text-wrap: balance; }
+#slide-26 .sub { font-size: 21px; }
+#slide-34 .tb td { padding-block: 12px; }
 
 .slide.is-loading::before { content: "视频加载中"; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; padding: 6px 9px; font-size: 12px; line-height: 1; color: rgba(243,238,228,.86); background: rgba(8,6,5,.66); border-radius: 3px; opacity: 0; animation: deck-loading .2s .7s forwards; }
 @keyframes deck-loading { to { opacity: 1; } }
