@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-public>
+<html lang="zh-CN" data-public>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f2eee5">
-  <title>WM-LOCO · D-Robotics Frontier #02</title>
-  <meta name="description" content="D-Robotics Frontier #02 webinar: how a world model helps humanoids cross stepping stones (WM-LOCO, arXiv 2609.02542).">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Ccircle cx='23' cy='32' r='10' fill='%23f4511e'/%3E%3Cpath d='M30 18h13a14 14 0 0 1 0 28H30V18Zm10 9h-2v10h2a5 5 0 0 0 0-10Z' fill='%23f2eee5'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#080605">
+  <title>人形机器人如何走好楼梯 · 地瓜干</title>
+  <meta name="description" content="地瓜干技术分享：人形机器人如何走好楼梯，强化学习与世界模型实战。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Cpath d='M12 48h12V37h12V26h16' fill='none' stroke='%23f4511e' stroke-width='7'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script>
     document.documentElement.classList.add('js');
@@ -18,536 +18,371 @@
 <body>
 <div class="app" id="app">
   <header class="topbar">
-    <a class="brand" href="#slide-01" data-goto="1" aria-label="D-Robotics, back to slide 1">
+    <a class="brand" href="#slide-01" data-goto="1" aria-label="回到第 1 页">
       <img class="brand-logo" src="assets/media/d-robotics-logo.png" alt="D-Robotics" width="90" height="18">
       <span class="brand-divider" aria-hidden="true"></span>
-      <span class="brand-deck">Frontier #02 <em>WM-LOCO</em></span>
+      <span class="brand-deck">地瓜干 <em>人形机器人如何走好楼梯</em></span>
     </a>
-    <p class="topbar-chapter" aria-live="polite">
-      <span class="chapter-index" id="chapter-index">Opening</span>
-      <span class="chapter-name" id="chapter-name">D-Robotics Frontier</span>
-    </p>
+    <p class="topbar-chapter" aria-live="polite"><span class="chapter-index" id="chapter-index">开场</span><span class="chapter-name" id="chapter-name"></span></p>
     <div class="topbar-actions">
-      <button class="tool-button" type="button" id="notes-button" hidden aria-label="Present: the slides open in their own window to share, your notes float beside them (S)">
-        <span class="notes-glyph" aria-hidden="true"></span><span>Present</span><kbd>S</kbd>
-      </button>
-      <button class="tool-button" type="button" id="toc-button" aria-haspopup="dialog" aria-controls="toc-dialog" aria-expanded="false" aria-label="Contents (M)">
-        <span class="toc-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span>Contents</span><kbd>M</kbd>
-      </button>
-      <button class="tool-button" type="button" id="fullscreen-button" aria-pressed="false" aria-label="Full screen (F)">
-        <span class="fullscreen-glyph" aria-hidden="true"></span><span id="fullscreen-label">Full screen</span><kbd>F</kbd>
-      </button>
+      <button class="tool-button" type="button" id="notes-button" hidden aria-label="开始演讲：幻灯片单独开窗，讲稿浮在旁边（S）"><span class="notes-glyph" aria-hidden="true"></span><span>演讲</span><kbd>S</kbd></button>
+      <button class="tool-button" type="button" id="toc-button" aria-haspopup="dialog" aria-controls="toc-dialog" aria-expanded="false" aria-label="目录（M）"><span class="toc-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span>目录</span><kbd>M</kbd></button>
+      <button class="tool-button" type="button" id="fullscreen-button" aria-pressed="false" aria-label="全屏（F）"><span class="fullscreen-glyph" aria-hidden="true"></span><span id="fullscreen-label">全屏</span><kbd>F</kbd></button>
     </div>
     <div class="top-progress" aria-hidden="true"><span id="top-progress-fill"></span></div>
   </header>
-
-  <main class="stage" id="deck" aria-label="WM-LOCO webinar, 19 slides">
+  <main class="stage" id="deck" aria-label="人形机器人如何走好楼梯">
     <div class="deck-frame" id="deck-frame">
       <div class="slides" id="slides">
 
-<!-- 01 · demo -->
-<section class="slide slide--video is-active" id="slide-01" data-chapter="0" data-title="Demo: WM-LOCO (2:12)">
+<section class="slide slide--fx is-active" id="slide-01" data-chapter="0" data-title="人形机器人如何走好楼梯">
+  <div class="fx"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_cover_poster.jpg" src="assets/video/r_cover.mp4"></video></div><div class="fx-shade fx-shade--cover"></div>
+  <div class="cover-copy">
+    <p class="cv-kick">地瓜干　技术分享</p>
+    <h1 class="cv-title">人形机器人<br>如何走好楼梯</h1>
+    <p class="cv-sub">强化学习与世界模型实战</p>
+    <p class="cv-who"><b>Yuxi Liu</b>机器人算法工程师，地瓜机器人</p>
+  </div></section>
+
+<section class="slide slide--video" id="slide-02" data-chapter="0" data-title="开场短片">
   <div class="fullbleed" data-demo>
-    <video class="deck-video" data-autoplay="sound" preload="auto" playsinline poster="assets/video/v00_demo_v10_poster.jpg" src="assets/video/v00_demo_v10.mp4"></video>
-    <button class="play-overlay" type="button" data-play aria-label="Play the demo video with sound">
-      <span class="pg" aria-hidden="true"></span>
-      <span class="pt">Play the demo<em>2:12 · with sound</em></span>
+    <video class="deck-video" data-autoplay="sound" preload="auto" playsinline poster="assets/video/opening_poster.jpg" src="assets/video/opening.mp4"></video>
+    <button class="play-overlay" type="button" data-play aria-label="播放开场短片">
+      <span class="pg" aria-hidden="true"></span><span class="pt">开场短片<em>35 秒，有配乐</em></span>
     </button>
-  </div>
-</section>
+  </div></section>
 
-<!-- 02 · about -->
-<section class="slide slide--paper" id="slide-02" data-chapter="0" data-title="About D-Robotics">
-  <img class="brand-mark" src="assets/media/d-robotics-logo.png" alt="" aria-hidden="true">
-  <div class="slide-inner about">
-    <div class="about-copy reveal">
-      <p class="eyebrow"><span class="eyebrow-index">D-Robotics</span><span class="slash">/</span>About us</p>
-      <h2>About D-Robotics</h2>
-      <p class="about-lead">Over the past 10 years, D-Robotics has evolved into a leading platform for intelligent robot development. We have transformed our vision into reality, bringing true intelligence to machines that seamlessly integrate into everyday life.</p>
-      <p>D-Robotics provides global robot developers with high-performance computing solutions and a comprehensive development infrastructure, simplifying the creation of smarter robots with our new development paradigm.</p>
-    </div>
-    <figure class="about-visual reveal"><img src="assets/media/about-robots.png" alt="Robots built on D-Robotics platforms: humanoids, quadrupeds, mobile manipulators, drones, lawn mowers and vacuum robots"></figure>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-03" data-chapter="0" data-title="上楼怕磕脚，下楼怕踩空">
+  <div class="halves">
+    <figure class="pane"><video class="" style="object-position:42% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_tripup_poster.jpg" src="assets/video/r_tripup.mp4"></video><figcaption><b>上楼</b>脚抬低了，脚尖磕在台阶立面</figcaption></figure>
+    <figure class="pane"><video class="" style="object-position:55% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_tripdown_poster.jpg" src="assets/video/r_tripdown.mp4"></video><figcaption><b>下楼</b>脚伸远了，前脚掌踩空</figcaption></figure>
+  </div><div class="fx-shade fx-shade--top"></div>
+  <header class="fx-copy  fx-copy--nonav" style=""><h2 class="big">上楼怕磕脚，下楼怕踩空</h2></header>
+  <p class="legend"><i style="background:#8fe0b8"></i>该走的轨迹<i style="background:#ff5a45"></i>出错的轨迹</p>
+  <p class="tag">动画示意</p></section>
 
-<!-- 03 · frontier -->
-<section class="slide slide--paper" id="slide-03" data-chapter="0" data-title="D-Robotics Frontier">
-  <img class="brand-mark" src="assets/media/d-robotics-logo.png" alt="" aria-hidden="true">
-  <div class="slide-inner frontier">
-    <p class="eyebrow reveal"><span class="eyebrow-index">Frontier</span><span class="slash">/</span>Technical series</p>
-    <h2 class="reveal">D-Robotics Frontier</h2>
-    <p class="lede reveal">Our technical series for frontier exploration and deep exchange — sharing our latest progress and breakthroughs across research and engineering practice.</p>
-    <div class="pills"><span class="pill">Embodied AI</span><span class="pill">World Models</span><span class="pill">Robot Learning</span><span class="pill">Intelligent Robotics</span></div>
-    <p class="more">More than a showcase of what we are building, Frontier is a platform for deep technical exchange — bringing researchers, engineers, developers and robotics enthusiasts together to explore new ideas, exchange perspectives and think about what comes next for robotics.</p>
-    <div class="session-band">
-      <span class="k">This session<br>Frontier #02</span>
-      <b>WM-LOCO: Predictive Visual Locomotion</b>
-      <span class="n" aria-hidden="true">#02</span>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-04" data-chapter="0" data-title="踏面只比脚长出 4 厘米">
+  <div class="shifted"><div class="fx"><img src="assets/fig/foot.jpg" alt="机器人的脚踩在一级台阶上"></div>
+  <svg class="dims" viewBox="0 0 1200 675" aria-label="踏面 25 厘米，脚长 21 厘米，剩 4 厘米"><g class="dim d1" stroke="#f3eee4" fill="#f3eee4"><line x1="564.1" y1="463.9" x2="807.8" y2="382.9"/><line x1="573.2" y1="472.0" x2="555.2" y2="455.8"/><line x1="817.7" y1="390.0" x2="798.0" y2="375.8"/><text stroke="none" text-anchor="start" x="712.0" y="457.4">脚长 21 厘米</text></g><g class="dim d2" stroke="#ff6a3d" fill="#ff6a3d"><line x1="807.8" y1="382.9" x2="850.3" y2="368.7"/><line x1="817.7" y1="390.0" x2="798.0" y2="375.8"/><line x1="860.3" y1="375.7" x2="840.3" y2="361.8"/><text stroke="none" text-anchor="middle" x="833.0" y="349.8">剩 4 厘米</text></g><g class="dim d3" stroke="#f3eee4" fill="#f3eee4"><line x1="654.9" y1="552.4" x2="956.5" y2="442.6"/><line x1="665.2" y1="561.7" x2="644.7" y2="543.1"/><line x1="967.8" y1="450.5" x2="945.3" y2="434.8"/><text stroke="none" text-anchor="start" x="829.7" y="537.5">踏面 25 厘米</text></g></svg></div>
+  <div class="fx-shade fx-shade--foot"></div>
+  <header class="fx-copy fx-copy--side fx-copy--nonav" style="width:430px"><h2 class="big">踏面只比脚<br>长出 4 厘米</h2><p class="sub">台阶上能踩的那一面叫踏面，深 25 厘米；机器人的脚长 21 厘米。前后加起来只剩 4 厘米，落脚误差要控制在一两厘米，而且是边走边踩。</p></header>
+  <p class="src">台阶尺寸为真机测试用的楼梯；脚长按 Unitree G1 模型量得 20.8 厘米</p><p class="tag">仿真渲染</p></section>
 
-<!-- 04 · cover -->
-<section class="slide slide--cover" id="slide-04" data-chapter="0" data-title="WM-LOCO">
-  <div class="cover-bg" aria-hidden="true">
-    <img class="cover-photo" src="assets/fig/fig_01_real_stones.jpg" alt="">
-    <span class="cover-shade"></span>
-  </div>
-  <div class="cover-inner">
-    <p class="eyebrow eyebrow--on-dark"><span class="signal-dot"></span>D-Robotics Frontier #02<span class="slash">/</span>arXiv 2609.02542</p>
-    <div class="cover-main">
-      <p class="cover-kicker reveal">World-Model-Augmented Visual Locomotion for Humanoids on Foothold-Constrained Terrain</p>
-      <h1 class="cover-title reveal">WM-LOCO</h1>
-      <p class="cover-q reveal">How does a world model help humanoids cross stepping stones?</p>
-      <span class="cover-rule" aria-hidden="true"></span>
-      <p class="cover-who">Yuxi Liu<em>Robotics Algorithm Engineer, D-Robotics</em></p>
-      <p class="cover-with">with Lijun Han, Ziming Wang, Ao Zhang, Cong Yang and Wei Sui</p>
-    </div>
-    <p class="cover-foot"><span>D-Robotics</span><span class="cover-foot-rule"></span><span>19 slides · 5 chapters</span><span class="cover-foot-rule"></span><b>arxiv.org/abs/2609.02542</b></p>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-05" data-chapter="1" data-title="几万台一起练">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_crowd_poster.jpg" src="assets/video/r_crowd.mp4"></video></div><div class="fx-shade fx-shade--bl"></div>
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><div class="fx-copy fx-copy--bl" style="bottom:150px"><h2 class="huge"><span class="num">32768</span><small>台一起练</small></h2>
+  <p class="sub">真机摔一次可能要修半天。仿真里摔了，下一刻就从起点重来。所有机器人共用一个大脑，每一台踩过的坑都算大家的经验。</p></div>
+  <div class="box" style="left:56px;top:556px;width:1088px"><table class="tb"><tbody><tr><td>论文版本</td><td>1 张显卡，8192 台</td><td style="color:#fff;font-weight:700">现在的版本</td><td>8 张显卡，每张 4096 台</td><td style="color:#fff;font-weight:700">攒经验的速度</td><td>每秒约 4 万步，<em>练一天约等于走 2.2 年</em></td></tr></tbody></table></div>
+  <p class="src">论文设置；现在版本取自训练日志：32768 台 × 24 步，约 19 秒一轮，每步 20 毫秒</p><p class="tag">动画示意</p></section>
 
-<!-- 05 · real results -->
-<section class="slide slide--paper" id="slide-05" data-chapter="1" data-title="Zero-shot on a real humanoid">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">01 Results</span><span class="slash">/</span>Real robot</p>
-      <h2>Zero-shot on a real humanoid</h2>
-      <p class="lede">Unitree G1 · onboard depth camera + proprioception · trained only in simulation</p>
-    </header>
-    <div class="body real-grid">
-      <div class="tiles">
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v02_real_stones_poster.jpg" src="assets/video/v02_real_stones.mp4"></video><p class="vcap">Stepping stones <em>10 / 10</em></p></div>
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v02_real_gap_poster.jpg" src="assets/video/v02_real_gap.mp4"></video><p class="vcap">Gap <em>9 / 10</em></p></div>
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v02_real_beam_poster.jpg" src="assets/video/v02_real_beam.mp4"></video><p class="vcap">Balance beam <em>9 / 10</em></p></div>
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v02_real_stairs_poster.jpg" src="assets/video/v02_real_stairs.mp4"></video><p class="vcap">Stairs <em>9 / 10</em></p></div>
-      </div>
-      <div class="real-side">
-        <p class="label">Hardware trials</p>
-        <p class="stat-num">92.5%</p>
-        <p class="stat-label">37 / 40 hardware trials succeeded</p>
-        <table class="data-table">
-          <thead><tr><th>Real course</th><th>Dimension</th></tr></thead>
-          <tbody>
-            <tr><td>Stepping stones</td><td>25 cm tops, 45 cm gaps</td></tr>
-            <tr><td>Stairs</td><td>15 cm risers, 25 cm treads</td></tr>
-            <tr><td>Gap</td><td>0.80 m</td></tr>
-            <tr><td>Balance beam</td><td>0.10 m wide, 3 m long</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-06" data-chapter="1" data-title="快：把整个循环搬进显卡">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">快：把整个循环搬进显卡</h2><p class="sub">以前物理在 CPU 上算，网络在显卡上算，数据来回搬，几十台就到头了。现在物理、画面、网络都在同一张显卡里，几千台当成一个大矩阵一起算。</p></header>
+  <svg class="dg" style="left:56px;top:196px;width:1088px;height:196px" viewBox="0 0 1088 196" role="img" aria-label="仿真训练循环：物理、观测、策略、动作、打分、重置，都在显卡里"><defs><marker id="ar1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="big" x="-0" y="10" width="1088" height="150" rx="8"/><text class="s" x="16" y="36" text-anchor="start">全部在显卡里完成，数据不回到 CPU</text><rect class="w" x="10.0" y="54" width="156" height="72" rx="5"/><text class="h" x="88.0" y="87.0" text-anchor="middle">物理引擎</text><text class="s" x="88.0" y="107.0" text-anchor="middle">5 毫秒一小步 × 4</text><rect class="" x="192.4" y="54" width="156" height="72" rx="5"/><text class="h" x="270.4" y="87.0" text-anchor="middle">观测</text><text class="s" x="270.4" y="107.0" text-anchor="middle">关节、姿态、深度图</text><rect class="w" x="374.8" y="54" width="156" height="72" rx="5"/><text class="h" x="452.8" y="87.0" text-anchor="middle">策略网络</text><text class="s" x="452.8" y="107.0" text-anchor="middle">一次算几千台</text><rect class="" x="557.2" y="54" width="156" height="72" rx="5"/><text class="h" x="635.2" y="87.0" text-anchor="middle">动作</text><text class="s" x="635.2" y="107.0" text-anchor="middle">29 个关节目标，50 Hz</text><rect class="" x="739.6" y="54" width="156" height="72" rx="5"/><text class="h" x="817.6" y="87.0" text-anchor="middle">打分</text><text class="s" x="817.6" y="107.0" text-anchor="middle">二十多条奖励</text><rect class="" x="922.0" y="54" width="156" height="72" rx="5"/><text class="h" x="1000.0" y="87.0" text-anchor="middle">重置</text><text class="s" x="1000.0" y="107.0" text-anchor="middle">摔了就回起点</text><path class="l lo" style="marker-end:url(#aro1)" d="M168.0,90 H189.4"/><path class="l lo" style="marker-end:url(#aro1)" d="M350.4,90 H371.8"/><path class="l lo" style="marker-end:url(#aro1)" d="M532.8,90 H554.2"/><path class="l lo" style="marker-end:url(#aro1)" d="M715.2,90 H736.6"/><path class="l lo" style="marker-end:url(#aro1)" d="M897.6,90 H919.0"/><path class="l lo dash flow" style="marker-end:url(#aro1)" d="M996,128 V150 Q996,182 964,182 H120 Q88,182 88,150 V130"/></svg>
+  <div class="crd" style="top:414px;grid-template-columns:repeat(3,1fr)"><div style=""><em>50<small>次/秒</small></em><b>控制频率</b>物理每 5 毫秒算一小步，算四步，策略给一次新动作。物理步长再大，接触就算不准，脚会陷进台阶里。</div><div style=""><em>10<small>档</small></em><b>地形难度</b>同一片场地铺满从易到难的地形。走得好的升一档，老是摔的降一档，每台都在自己够得着的难度上练。</div><div style=""><em>24<small>步</small></em><b>攒一小段就学一次</b>每台走 24 步，也就是 0.48 秒，几万台的经验合在一起更新一次网络，再用新网络接着走。</div></div>
+  <p class="src">Isaac Lab；步长、频率、每轮步数取自训练配置</p><p class="tag">结构示意</p></section>
 
-<!-- 06 · terrain -->
-<section class="slide slide--paper" id="slide-06" data-chapter="2" data-title="Foothold-constrained terrain">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">02 The problem</span><span class="slash">/</span>Terrain</p>
-      <h2>Foothold-constrained terrain</h2>
-      <p class="lede">Sparse, discontinuous or narrow support: one misplaced step can cause a fall</p>
-    </header>
-    <div class="body terrain-grid">
-      <div class="duo">
-        <div class="card"><h3>Continuous terrain</h3><p>Dense support. A foot a few centimetres off is corrected on the next step.</p></div>
-        <div class="card card--accent"><h3>Foothold-constrained terrain</h3><p>Stairs, stones, gaps, beams. A foot outside the support means a fall.</p></div>
-      </div>
-      <figure class="fig">
-        <button class="zoomable" type="button" data-caption="Fig. 1 · Simulated combined course: stair ascent, stepping stones, gap, narrow beam, stair descent">
-          <img src="assets/fig/fig_01_sim_course.png" alt="Simulated combined course with stairs, stepping stones, a gap, a narrow beam and stairs">
-          <span class="zoom-hint"><span>+</span>Enlarge</span>
-        </button>
-        <figcaption><span>Fig. 1</span>Simulated combined course · stairs · stones · gap · beam · stairs</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-07" data-chapter="1" data-title="真：仿真里的身体要和真机一样">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">真：仿真里的身体要像真机</h2><p class="sub">跑得再快，物理是假的，学到的也是假动作。下面这几样，每一样都是仿真默认不给、要自己补上的。</p></header>
+  <div class="box" style="left:56px;top:194px;width:640px"><table class="tb "><thead><tr><th>要像在哪</th><th>仿真默认</th><th>我们怎么做</th></tr></thead><tbody><tr class=""><td>电机</td><td>给多少力出多少力</td><td>按真实电机的力矩、转速上限和 PD 增益来建，再留出偏差</td></tr><tr class=""><td>延迟</td><td>指令立刻生效</td><td>动作晚 0 到 45 毫秒才执行，画面晚 30 到 100 毫秒才到</td></tr><tr class=""><td>脚踝</td><td>关节是刚的</td><td>受力会弯：加一层串联的弹性，每牛·米最多弯 0.45 度</td></tr><tr class=""><td>脚底接触</td><td>摩擦是固定的</td><td>每次换摩擦系数，台阶边角按真实尺寸建碰撞</td></tr><tr class=""><td>传感器</td><td>读数完全准</td><td>惯性测量单元装歪一点，关节零位偏一点</td></tr></tbody></table></div>
+  <figure class="shot " style="left:724px;top:194px;width:420px;height:236px"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/d_overlay_poster.jpg" src="assets/video/d_overlay.mp4"></video><figcaption>同一排梅花桩，真机和仿真叠在一起放</figcaption></figure>
+  <div class="box" style="left:724px;top:450px;width:420px"><p class="eqn"><i>τ</i> = <i>k<sub>p</sub></i>( <i>q</i><sub>目标</sub> − <i>q</i> ) − <i>k<sub>d</sub></i> <i>q̇</i><small>策略给的是目标角度，不是力。电机像弹簧一样被拉过去，<i>k<sub>p</sub></i> 是弹簧硬度，<i>k<sub>d</sub></i> 是阻尼。</small></p></div>
+  <p class="src">参数取自现用训练配置与 2 月到 12 月的调试记录</p><p class="tag">真机与仿真对照</p></section>
 
-<!-- 07 · seeing is not enough -->
-<section class="slide slide--night" id="slide-07" data-chapter="2" data-title="Seeing is not enough">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">02 The problem</span><span class="slash">/</span>Perception vs learning</p>
-      <h2>Seeing is not enough</h2>
-      <p class="lede">PPO with the same depth input still fails on stones, gaps and beams</p>
-    </header>
-    <div class="body see-grid">
-      <div class="zero-row">
-        <div class="zero"><p class="v">0%</p><p class="l">Stepping stones</p></div>
-        <div class="zero"><p class="v">0%</p><p class="l">Gaps</p></div>
-        <div class="zero"><p class="v">0%</p><p class="l">Balance beams</p></div>
-        <div class="zero"><p class="v dim">89.9%</p><p class="l">Stairs</p></div>
-      </div>
-      <p class="cap">PPO baseline · mean success over Easy / Medium / Hard (Table I)</p>
-      <div class="see-bottom">
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v08_ppo_fail_many_poster.jpg" src="assets/video/v08_ppo_fail_many.mp4"></video><p class="vcap vcap--top"><span class="k">PPO baseline in simulation</span><em>a misstep ends the episode</em></p></div>
-        <div class="see-cards">
-          <div class="card"><p class="label">Why vision</p><p>Between stones there is nothing to probe with the foot. Input: <b style="color:var(--night-text)">one head-mounted depth camera</b>, no terrain map.</p></div>
-          <div class="card"><p class="label">Same as WM-LOCO</p><p>Inputs, rewards, backbone, budget. <b style="color:var(--night-text)">Only the world model is missing.</b></p></div>
-          <div data-punch class="card card--accent"><h3>Why? <span class="tag">our intuition</span></h3><p>The first misstep ends the episode, so a full crossing is almost never seen.</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-08" data-chapter="1" data-title="强化学习：不写动作，只打分">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">强化学习：不写动作，只打分</h2><p class="sub">以前要写清楚第几毫秒膝盖弯多少度，楼梯一换全部重写。强化学习让它自己试，用分数告诉它好坏。</p></header>
+  <div class="loop" style="top:196px"><figure class="step"><div class="pic"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_depth_poster.jpg" src="assets/video/r_depth.mp4"></video></div><figcaption><b>观测</b>深度图，加上关节角度、角速度、重力方向、上一次动作</figcaption></figure><figure class="step"><div class="pic"><video class="" style="object-position:68% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_cover_poster.jpg" src="assets/video/r_cover.mp4"></video></div><figcaption><b>动作</b>29 个关节各给一个目标角度，每秒 50 次</figcaption></figure><figure class="step"><div class="pic"><video class="" style="object-position:50% 30%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_reward_poster.jpg" src="assets/video/r_reward.mp4"></video></div><figcaption><b>奖励</b>踩稳加分，磕到扣分，二十多条加在一起</figcaption></figure><figure class="step"><div class="pic"><svg class="curve" viewBox="0 0 300 170" aria-label="得分越来越高（示意）"><path class="ax" d="M8,8 V158 H294"/><path class="ln" pathLength="1" d="M8,150 C30,146 40,150 56,140 S84,146 98,128 S124,132 138,110 S166,112 178,84 S206,86 220,58 S250,50 268,34 L292,28"/><circle class="dot" cx="292" cy="28" r="5"/><text x="18" y="26">得分</text></svg></div><figcaption><b>更新</b>以后多做高分动作，少做低分动作</figcaption></figure></div>
+  <div class="box" style="left:56px;top:520px;width:1088px"><p class="eqn">目标：让 <i>r</i><sub>0</sub> + <i>γ r</i><sub>1</sub> + <i>γ</i>² <i>r</i><sub>2</sub> + … 尽可能大，<i>γ</i> = 0.99<small>不只看这一步的分，也看后面的分，越远打的折越多。0.99 意味着大约往后看 100 步，也就是 2 秒。</small></p></div>
+  <p class="src">观测和动作取自论文方法一节；折扣系数取自训练配置</p><p class="tag">动画示意</p></section>
 
-<!-- 08 · related work -->
-<section class="slide slide--paper" id="slide-08" data-chapter="2" data-title="How the field copes today">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">02 The problem</span><span class="slash">/</span>Related work</p>
-      <h2>How the field copes today</h2>
-      <p class="lede">Each adds a stage, a teacher or a planner</p>
-    </header>
-    <div class="body field-grid">
-      <table class="data-table field-table">
-        <thead><tr><th style="width:150px">Approach</th><th>Key idea</th><th style="width:150px">Extra machinery</th></tr></thead>
-        <tbody>
-          <tr><td>BeamDojo<br><span class="muted" style="font-weight:400">RSS 2025</span></td><td>Train on flat ground with the footholds shown (“safety floor”), then on the real terrain.</td><td>Multi-stage training</td></tr>
-          <tr><td>RPL · PLANC<br><span class="muted" style="font-weight:400">2026</span></td><td>Privileged experts distilled into a depth-based student.</td><td>Teacher–student</td></tr>
-          <tr><td>Footstep planning<br><span class="muted" style="font-weight:400">2026</span></td><td>Plan footsteps online (mixed-integer QP).</td><td>Online optimisation</td></tr>
-        </tbody>
-      </table>
-      <figure class="fig floor-fig">
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v09_safety_floor_poster.jpg" src="assets/video/v09_safety_floor.mp4"></video><p class="vcap vcap--top"><span class="k">The “safety floor” idea</span></p></div>
-        <figcaption><span>Illustration</span>Our rendering of the idea, not BeamDojo's result: a floor level with the stone tops catches missed steps (orange).</figcaption>
-      </figure>
-      <div data-punch class="card card--accent question">
-        <p class="label">Our question</p>
-        <p>Can one single-stage, end-to-end policy learn this without them?</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-09" data-chapter="1" data-title="PPO：每次只改一小步">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">PPO：每次只改一小步</h2><p class="sub">更新网络用的算法叫 PPO，近端策略优化。它要解决的问题很具体：改得太猛，刚学会的走法一下就忘了。</p></header>
+  <div class="box" style="left:56px;top:190px;width:600px"><p class="eqn"><i>L</i> = 平均[ min( <span class="c"><i>ρ</i></span> · <i>A</i>，clip( <span class="c"><i>ρ</i></span>, 0.8, 1.2 ) · <i>A</i> ) ]</p><ul class="pts"><li><b>ρ　新旧概率比</b>同一个动作，新网络做它的概率除以旧网络的。等于 1 就是没变。</li><li><b>A　优势</b>这个动作比平时好多少。大于 0 就多做，小于 0 就少做。由另一个网络 critic 来估：它预测“从这里开始大概能拿多少分”，实际比它高就是好动作。</li><li><b>clip　裁剪</b>一次最多变 20%，超过了就不再给好处，网络也就没有动力继续往前冲。</li></ul></div>
+  <svg class="dg" style="left:690px;top:190px;width:454px;height:270px" viewBox="0 0 454 270" role="img" aria-label="PPO 裁剪目标：比值超过 1.2 以后不再给好处"><path d="M46,14 V226 H440" fill="none" stroke="rgba(243,238,228,.45)" stroke-width="1.6"/><path d="M46,226 L290,82" stroke="rgba(243,238,228,.45)" stroke-width="2.5" stroke-dasharray="7 7" fill="none"/><path d="M290,82 L402,16" stroke="rgba(243,238,228,.45)" stroke-width="2.5" stroke-dasharray="7 7" fill="none"/><path d="M46,226 L290,82 H430" stroke="#ff6a3d" stroke-width="4.5" fill="none"/><path d="M168,226 V154 M290,226 V82" stroke="rgba(243,238,228,.28)" stroke-width="1.5" stroke-dasharray="4 5"/><text class="" x="229" y="250" text-anchor="middle">1</text><text class="" x="168" y="250" text-anchor="middle">0.8</text><text class="" x="290" y="250" text-anchor="middle">1.2</text><text class="s" x="440" y="250" text-anchor="end">新旧概率比</text><text class="s" x="56" y="24" text-anchor="start">能得到的好处</text><text class="h o" x="352" y="72" text-anchor="middle">到这里封顶</text></svg>
+  <div class="box" style="left:690px;top:478px;width:454px"><table class="tb tb--s"><thead><tr><th>我们用的参数</th><th></th></tr></thead><tbody><tr class=""><td>一轮数据反复学</td><td>5 遍，每遍分 16 批</td></tr><tr class=""><td>学习率</td><td>从 0.001 开始，变化太大就自动调小</td></tr><tr class=""><td>探索</td><td>动作上加随机，熵奖励 0.006</td></tr></tbody></table></div>
+  <p class="src">公式出自 PPO 论文 arXiv 1707.06347；参数取自我们的训练配置</p></section>
 
-<!-- 09 · framework -->
-<section class="slide slide--paper" id="slide-09" data-chapter="3" data-title="WM-LOCO: learn to anticipate">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">03 Method</span><span class="slash">/</span>Framework</p>
-      <h2>WM-LOCO: learn to anticipate</h2>
-      <p class="lede">A world model and a PPO actor–critic, trained together (Fig. 2)</p>
-    </header>
-    <div class="body fw-grid">
-      <figure class="fig">
-        <button class="zoomable" type="button" data-caption="Fig. 2 · WM-LOCO: (a) policy (PPO with MoE actor–critic), (b) world model (RSSM)">
-          <img src="assets/fig/fig_02_framework.png" alt="WM-LOCO framework: PPO MoE actor-critic on the left, RSSM world model on the right, simulation at the bottom">
-          <span class="zoom-hint"><span>+</span>Enlarge</span>
-        </button>
-        <figcaption><span>Fig. 2</span>(a) Policy: PPO with MoE actor–critic · (b) World model: RSSM</figcaption>
-      </figure>
-      <div class="fw-side">
-        <div class="card card--accent"><p><b class="accent">World model:</b> learn what happens next if I take this action.</p></div>
-        <ol class="num-list">
-          <li><span class="n">01</span><div><b>RSSM world model</b><span class="t">action-conditioned dynamics from depth + proprioception</span></div></li>
-          <li><span class="n">02</span><div><b>Predictive context</b><span class="t">memory <span class="math">h<sub>t</sub></span> → policy feature; the only path for depth</span></div></li>
-          <li><span class="n">03</span><div><b>One stage</b><span class="t">trained jointly, no pretraining</span></div></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-10" data-chapter="1" data-title="PPO 从哪来，用在哪">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">PPO 从哪来，用在哪</h2><p class="sub">一个 2017 年的算法，打过游戏，训过 ChatGPT 的前身，现在几乎是足式机器人的标配。</p></header>
+  <div class="tl" style="top:196px"><div><b>2015</b><strong>TRPO</strong>先提出“每次更新要限制幅度”。做法严谨，但要算二阶信息，实现复杂，也慢。</div><div><b>2017</b><strong>PPO</strong>OpenAI 的 Schulman 等人把约束换成一个裁剪，几行代码就能写完，效果差不多，马上流行开来。</div><div><b>2019</b><strong>Dota 2</strong>OpenAI Five 用放大规模的 PPO 训练，赢了当时的世界冠军队 OG。</div><div><b>2021</b><strong>四足机器人</strong>ETH 和英伟达用一张显卡并行几千台 ANYmal：平地不到 4 分钟、崎岖地形 20 分钟学会走。</div><div><b>2022</b><strong>InstructGPT</strong>用人的打分来调大语言模型，更新那一步用的也是 PPO。ChatGPT 沿用了这条路。</div></div>
+  <div class="box" style="left:56px;top:470px;width:1088px"><ul class="pts"><li><b>为什么机器人偏爱它</b>它只用刚采到的数据，听起来浪费，可是并行仿真最不缺的就是新数据。它对参数不挑，几千台一起跑也稳。慢在数据、赢在稳，正好配上大规模并行。</li></ul></div>
+  <p class="src">arXiv 1502.05477、1707.06347、2109.11978、2203.02155；openai.com 2019-04 公告</p></section>
 
-<!-- 10 · RSSM -->
-<section class="slide slide--paper" id="slide-10" data-chapter="3" data-title="Inside the world model: an RSSM">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">03 Method</span><span class="slash">/</span>World model</p>
-      <h2>Inside the world model: an RSSM</h2>
-      <p class="lede">Infer the robot's state, then predict how it evolves under the actions</p>
-    </header>
-    <div class="body rssm-grid">
-      <div class="rssm-rows">
-        <div class="rssm-row"><b>Encoders</b><span class="math">e<sub>t</sub> = <span class="up">E</span><sub>φ</sub>(p<sub>t</sub>, d<sub>t</sub>)</span><span class="d">proprioceptive history + one depth image</span></div>
-        <div class="rssm-row"><b>Recurrent transition<small>GRU</small></b><span class="math">h<sub>t</sub> = <span class="up">F</span><sub>φ</sub>(h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub>)</span><span class="d">memory of past observations and actions</span></div>
-        <div class="rssm-row"><b>Prior<small>no current frame</small></b><span class="math">ẑ<sub>t</sub> ~ p<sub>φ</sub>( · | h<sub>t</sub>)</span><span class="d">what the dynamics expect</span></div>
-        <div class="rssm-row"><b>Posterior<small>with frame</small></b><span class="math">z<sub>t</sub> ~ q<sub>φ</sub>( · | h<sub>t</sub>, e<sub>t</sub>)</span><span class="d">what the observation says</span></div>
-        <div class="rssm-row"><b>Prediction heads</b><span class="math">(p̂<sub>t</sub>, d̂<sub>t</sub>, r̂<sub>t</sub>) = <span class="up">D</span><sub>φ</sub>(h<sub>t</sub>, z<sub>t</sub>)</span><span class="d">body state, depth image, task reward</span></div>
-      </div>
-      <div class="rssm-side">
-        <div class="card">
-          <h3>Training loss</h3>
-          <ul class="dot-list">
-            <li>reconstruct proprioception and depth</li>
-            <li>predict the task reward</li>
-            <li>KL between prior and posterior</li>
-          </ul>
-        </div>
-        <div data-punch class="card card--accent">
-          <h3>Why it learns to predict</h3>
-          <p>The prior never sees the current frame, so matching the posterior forces the dynamics to predict the next observation.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-11" data-chapter="1" data-title="一口气全加上，学不会">
+  <p class="mapnav" aria-hidden="true"><span class="on">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">分四个阶段练，不要一口气全加上</h2><p class="sub">我们试过从零开始就把楼梯、专项奖励、随机化全打开。结果它学出来一种很怪的步态，后面怎么调都改不回来。</p></header>
+  <div class="gal" style="top:196px;grid-template-columns:repeat(4,1fr);height:236px"><figure><video class="" style="object-position:50% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_bye_poster.jpg" src="assets/video/r_bye.mp4"></video><figcaption>第一阶段　平地</figcaption></figure><figure><video class="" style="object-position:50% 60%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_entrydown_poster.jpg" src="assets/video/p_entrydown.mp4"></video><figcaption>第二阶段　楼梯</figcaption></figure><figure><video class="" style="object-position:50% 40%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_reward_poster.jpg" src="assets/video/r_reward.mp4"></video><figcaption>第三阶段　专项奖励</figcaption></figure><figure><video class="" style="object-position:50% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_crowd_poster.jpg" src="assets/video/r_crowd.mp4"></video><figcaption>第四阶段　域随机化</figcaption></figure></div>
+  <div class="crd" style="top:448px;grid-template-columns:repeat(4,1fr)"><div style=""><b>平地</b>先把走路学像样，前后左右和转弯都练。约 4 小时。</div><div style=""><b>楼梯</b>加入台阶，难度自动升。1 小时能上到第 3 档。</div><div style=""><b>专项奖励</b>踩踏面、不碰立面，把落脚修准。</div><div style=""><b>域随机化</b>身体、地面、相机全部加上变化。</div></div>
+  <p class="src">4 月训练记录；后一阶段从前一阶段的网络接着练</p><p class="tag">动画示意</p></section>
 
-<!-- 11 · policy + training -->
-<section class="slide slide--paper" id="slide-11" data-chapter="3" data-title="Policy and training">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">03 Method</span><span class="slash">/</span>Policy &amp; training</p>
-      <h2>Policy and training</h2>
-      <p class="lede">Predictive feature in, actions out</p>
-    </header>
-    <div class="body pol-grid">
-      <ul class="dot-list">
-        <li><b>Policy input:</b> proprioception, last 5 control steps, command, <span class="math">f<sup>WM</sup> = g<sub>ψ</sub>(h<sub>t</sub>)</span></li>
-        <li><b class="accent">Depth enters only through the world model</b></li>
-        <li><b>Rates:</b> policy 50 Hz, world model 10 Hz</li>
-        <li><b>Training:</b> <span class="math">L<sub>PPO</sub> + L<sub>WM</sub></span> on the same on-policy data; one stage, no teacher, no planner</li>
-        <li><b>Deployment:</b> actor outputs actions directly; no rollout, no search</li>
-      </ul>
-      <div class="pol-side">
-        <div class="card">
-          <table class="data-table">
-            <thead><tr><th>Contact-region reward</th><th class="c">Stairs</th><th class="c">Stones</th></tr></thead>
-            <tbody>
-              <tr><td>Stair boundary (off footprint)</td><td class="c mono">−0.05</td><td class="c muted">—</td></tr>
-              <tr><td>Riser penetration</td><td class="c mono">−0.5</td><td class="c muted">—</td></tr>
-              <tr><td>Sequential tread contact</td><td class="c mono">+0.5</td><td class="c muted">—</td></tr>
-              <tr><td>Stone top contact</td><td class="c muted">—</td><td class="c mono">+4.0</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="foot-note">Terrain-aware rewards (Table III) mark valid support; they do not set foot targets.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-12" data-chapter="2" data-title="给它一双眼睛">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_eye_poster.jpg" src="assets/video/r_eye.mp4"></video></div><div class="fx-shade fx-shade--eye"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="on">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--side" style="width:420px"><h2 class="big">加一双眼睛：<br>头上的深度相机</h2></header>
+  <div class="box" style="left:56px;top:232px;width:400px"><table class="tb "><thead><tr><th>深度相机</th><th>Intel RealSense D435</th></tr></thead><tbody><tr class=""><td>拍的是什么</td><td>每个点离自己有多远</td></tr><tr class=""><td>看多远</td><td>0.1 到 2.5 米</td></tr><tr class=""><td>视野</td><td>横 89.5°，竖 58.3°</td></tr><tr class=""><td>渲染分辨率</td><td>64 × 36</td></tr><tr class=""><td>送进网络</td><td>32 × 18，共 576 个数</td></tr><tr class=""><td>更新</td><td>每秒 10 次</td></tr></tbody></table></div>
+  <figure class="inset"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_depth_poster.jpg" src="assets/video/r_depth.mp4"></video><figcaption>机器人眼里的台阶：越亮越近</figcaption></figure>
+  <p class="src">论文相机设置</p><p class="tag">动画示意</p></section>
 
-<!-- 12 · simulation results -->
-<section class="slide slide--paper" id="slide-12" data-chapter="4" data-title="Simulation results">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">04 Evidence</span><span class="slash">/</span>Table I</p>
-      <h2>Simulation results</h2>
-      <p class="lede">Mean success over Easy / Medium / Hard, 4 terrain classes (Table I)</p>
-    </header>
-    <div class="body res-grid">
-      <div class="chart-card" data-chart>
-        <div class="legend">
-          <span><i style="background:var(--s-ppo)"></i>PPO</span><span><i style="background:var(--s-glad)"></i>GLAD</span><span><i style="background:var(--s-cref)"></i>CReF</span><span><i style="background:var(--s-wm)"></i><b>WM-LOCO</b></span>
-          <button class="view-toggle" type="button" aria-pressed="false">Table view</button>
-        </div>
-        <svg class="chart-svg" viewBox="0 0 640 380" role="img" aria-label="Grouped bar chart of success rates by terrain and method"></svg>
-        <div class="chart-tip" hidden></div>
-        <table class="data-table chart-table" hidden>
-          <thead>
-          <tr><th>Terrain · success (%)</th><th class="r">PPO</th><th class="r">GLAD</th><th class="r">CReF</th><th class="r">WM-LOCO</th></tr></thead><tbody>
-          <tr><td>Stairs</td><td class="r mono">89.9</td><td class="r mono">81.4</td><td class="r mono">83.7</td><td class="r mono">94.0</td></tr>
-          <tr><td>Gaps</td><td class="r mono">0.0</td><td class="r mono">91.9</td><td class="r mono">57.3</td><td class="r mono">96.0</td></tr>
-          <tr><td>Stepping stones</td><td class="r mono">0.0</td><td class="r mono">49.4</td><td class="r mono">92.3</td><td class="r mono">96.9</td></tr>
-          <tr><td>Balance beam</td><td class="r mono">0.0</td><td class="r mono">63.2</td><td class="r mono">77.0</td><td class="r mono">92.1</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="res-side">
-        <div class="card"><p class="stat-num">94.8%</p><p class="stat-label">four-terrain mean (GLAD 71.5%, CReF 77.6%); the only method above 90% on every class</p></div>
-                <div class="card"><p class="stat-num sm">Hard tier</p><p class="stat-label">stones 96.4% (GLAD 7.7%) · 2 m gaps 90.0% (CReF 0%)</p></div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-13" data-chapter="2" data-title="为什么选深度">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="on">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">为什么选深度图</h2><p class="sub">看台阶有好几种办法。挑的时候问三个问题：仿真里能不能大批量算出来？真机上和仿真里像不像？要不要依赖定位？</p></header>
+  <div class="box" style="left:56px;top:206px;width:1088px"><table class="tb "><thead><tr><th>表示方式</th><th>好处</th><th>麻烦在哪</th><th>仿真大批量</th><th>真机像不像</th><th>依赖定位</th></tr></thead><tbody><tr class=""><td>彩色图像</td><td>信息最多，看得到材质</td><td>光照、花纹、颜色，仿真很难做得和真的一样</td><td><span class="m">慢</span></td><td><span class="m">差别大</span></td><td><span class="p">不用</span></td></tr><tr class=""><td>激光雷达点云</td><td>看得远，精度高</td><td>近处脚下点很稀，正好看不清要踩的那一级</td><td>一般</td><td>较像</td><td>拼多帧时要</td></tr><tr class=""><td>高程图</td><td>直接给出周围地面有多高，网络最好学</td><td>要把很多帧拼成一张地图。定位漂 2 厘米，台阶边就偏 2 厘米；走得快、身体晃，边缘会糊</td><td><span class="p">快</span></td><td>拼图误差难仿</td><td><span class="m">要，而且要准</span></td></tr><tr class="on"><td>深度图</td><td>就是相机原始输出，几何直接可用，延迟低</td><td>只看得到眼前一块；有噪点和空洞</td><td><span class="p">快</span></td><td><span class="p">补上噪声后很像</span></td><td><span class="p">不用</span></td></tr></tbody></table></div>
+  <div class="box" style="left:56px;top:520px;width:1088px"><p class="eqn" style="font-family:var(--sans);font-size:18px">我们也走过一段弯路：先训一个小网络把深度图转成高程图，误差能从 2.2 厘米降到 1.0 厘米，但要多养一个网络，还要对齐机器人和世界两套坐标。最后改成深度图直接进网络，少一道工序，就少一处误差。</p></div>
+  <p class="src">误差数字取自 1 月 9 日的试验记录；其余为工程经验的归纳</p></section>
 
-<!-- 13 · combined course -->
-<section class="slide slide--night" id="slide-13" data-chapter="4" data-title="One episode, all four terrains">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">04 Evidence</span><span class="slash">/</span>Combined course</p>
-      <h2>One episode, all four terrains <span class="hl">95.4%</span></h2>
-      <p class="lede">Combined course in simulation: stairs · stones · gap · beam · stairs. No terrain label, no mode switch.</p>
-    </header>
-    <div class="body combo-grid">
-      <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v03_combo_sim_poster.jpg" src="assets/video/v03_combo_sim.mp4"></video><p class="vcap vcap--top"><span class="k">Combined course</span><em>95.4% success</em></p></div>
-      <div class="combo-side">
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v04_gap2m_sim_poster.jpg" src="assets/video/v04_gap2m_sim.mp4"></video><p class="vcap vcap--top"><span class="k">2.0 m gap · Hard</span></p></div>
-        <div class="vtile"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v05_stairs_sim_poster.jpg" src="assets/video/v05_stairs_sim.mp4"></video><p class="vcap vcap--top"><span class="k">Stairs</span></p></div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-14" data-chapter="2" data-title="让仿真的眼睛和真机一样脏">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="on">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">让仿真的画面和真机一样“脏”</h2><p class="sub">真机的深度图有噪点、有空洞、会迟到。仿真渲染出来的太干净，不处理就直接拿来练，上了真机它根本不认识台阶。</p></header>
+  <svg class="dg" style="left:56px;top:196px;width:1088px;height:232px" viewBox="0 0 1088 232" role="img" aria-label="真机和仿真的画面处理流程"><defs><marker id="ar2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><text class="h" x="0" y="24" text-anchor="start">真机</text><text class="h o" x="0" y="134" text-anchor="start">仿真</text><rect class="" x="70" y="0" width="176" height="58" rx="5"/><text class="h" x="158.0" y="35.0" text-anchor="middle">相机采集</text><rect class="a" x="276" y="0" width="176" height="58" rx="5"/><text class="h" x="364.0" y="35.0" text-anchor="middle">裁掉自己的手脚</text><rect class="a" x="482" y="0" width="176" height="58" rx="5"/><text class="h" x="570.0" y="35.0" text-anchor="middle">补洞</text><rect class="a" x="688" y="0" width="176" height="58" rx="5"/><text class="h" x="776.0" y="35.0" text-anchor="middle">缩小</text><rect class="" x="894" y="0" width="176" height="58" rx="5"/><text class="h" x="982.0" y="35.0" text-anchor="middle">进网络</text><path class="l " style="marker-end:url(#ar2)" d="M248,29 H272"/><path class="l " style="marker-end:url(#ar2)" d="M454,29 H478"/><path class="l " style="marker-end:url(#ar2)" d="M660,29 H684"/><path class="l " style="marker-end:url(#ar2)" d="M866,29 H890"/><rect class="" x="70" y="106" width="126" height="58" rx="5"/><text class="h" x="133.0" y="141.0" text-anchor="middle">显卡渲染</text><rect class="w" x="217" y="106" width="126" height="58" rx="5"/><text class="h" x="280.0" y="141.0" text-anchor="middle">加延迟和噪声</text><rect class="w" x="364" y="106" width="126" height="58" rx="5"/><text class="h" x="427.0" y="141.0" text-anchor="middle">挖黑洞、闪边</text><rect class="a" x="511" y="106" width="126" height="58" rx="5"/><text class="h" x="574.0" y="141.0" text-anchor="middle">裁掉自己的手脚</text><rect class="a" x="658" y="106" width="126" height="58" rx="5"/><text class="h" x="721.0" y="141.0" text-anchor="middle">补洞</text><rect class="a" x="805" y="106" width="126" height="58" rx="5"/><text class="h" x="868.0" y="141.0" text-anchor="middle">缩小</text><rect class="" x="952" y="106" width="126" height="58" rx="5"/><text class="h" x="1015.0" y="141.0" text-anchor="middle">进网络</text><path class="l " style="marker-end:url(#ar2)" d="M198,135 H213"/><path class="l " style="marker-end:url(#ar2)" d="M345,135 H360"/><path class="l " style="marker-end:url(#ar2)" d="M492,135 H507"/><path class="l " style="marker-end:url(#ar2)" d="M639,135 H654"/><path class="l " style="marker-end:url(#ar2)" d="M786,135 H801"/><path class="l " style="marker-end:url(#ar2)" d="M933,135 H948"/><path d="M217,178 V188 H490 V178" fill="none" stroke="#ff6a3d" stroke-width="1.5"/><text class="s o" x="353" y="210" text-anchor="middle">仿真要故意弄脏</text><path d="M511,178 V188 H931 V178" fill="none" stroke="#8fe0b8" stroke-width="1.5"/><text class="s gr" x="721" y="210" text-anchor="middle">这几步必须和真机一模一样</text></svg>
+  <div class="crd" style="top:420px;grid-template-columns:repeat(3,1fr)"><div style=""><b>踩过的坑一：漏了一步</b>真机会先裁掉拍到的手和脚，再把洞补上。仿真里没做这一步，两边看到的台阶完全不是一回事。改成两边走同一套代码。</div><div style=""><b>踩过的坑二：凭空多出亮斑</b>补洞时只补了读数为 0 的点，漏掉了无穷大和空值，画面里就冒出一块假的亮斑，被当成近处的障碍。</div><div style=""><b>踩过的坑三：角度填错</b>相机的安装角度写错了，练了几天才发现。后来写了个脚本，每次开练之前先出一张对照图，看一眼再跑。</div></div>
+  <p class="src">3 月 13 日、20 日的调试记录</p><p class="tag">结构示意</p></section>
 
-<!-- 14 · gait -->
-<section class="slide slide--paper" id="slide-14" data-chapter="4" data-title="Not just success: a better gait">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">04 Evidence</span><span class="slash">/</span>Table IV</p>
-      <h2>Not just success: a better gait</h2>
-      <p class="lede">Stairs, where both PPO and WM-LOCO succeed (Table IV)</p>
-    </header>
-    <div class="body gait-grid">
-      <div class="gait-side">
-        <div class="card"><p class="stat-num">+25.6%</p><p class="stat-label">stride length</p></div>
-        <div class="card"><p class="stat-num">−28.9%</p><p class="stat-label">pelvis acceleration</p></div>
-        <p class="foot-note">Mean change across Easy / Medium / Hard.</p>
-      </div>
-      <table class="data-table">
-        <thead><tr><th>Metric <span style="letter-spacing:0.04em">(Easy / Medium / Hard)</span></th><th>PPO</th><th>WM-LOCO</th></tr></thead>
-        <tbody>
-          <tr><td>Stride length ↑ (m)</td><td class="mono">0.45 / 0.42 / 0.40</td><td class="mono win">0.52 / 0.53 / 0.54</td></tr>
-          <tr><td>Steps per metre ↓</td><td class="mono">4.91 / 5.04 / 5.15</td><td class="mono win">4.45 / 4.26 / 4.07</td></tr>
-          <tr><td>Pelvis acceleration ↓ (m/s²)</td><td class="mono">6.96 / 8.26 / 9.89</td><td class="mono win">5.28 / 5.85 / 6.58</td></tr>
-          <tr><td>Action rate ↓</td><td class="mono">3.94 / 6.19 / 8.14</td><td class="mono win">2.61 / 2.88 / 3.32</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-15" data-chapter="3" data-title="奖励：把“走得好”写成分数">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">奖励：把“走得好”写成分数</h2><p class="sub">机器人不懂什么叫走得好，只认分数。每 20 毫秒，下面这些项各算一个数，乘上权重，加在一起。</p></header>
+  <div class="box" style="left:56px;top:188px;width:520px"><table class="tb tb--x"><thead><tr><th>看什么</th><th>权重</th></tr></thead><tbody><tr class="grp"><td colspan="2">跟着指令走</td></tr><tr class=""><td>前进速度跟得上</td><td><span class="p n">+3.0</span></td></tr><tr class=""><td>转弯速度跟得上</td><td><span class="p n">+3.0</span></td></tr><tr class=""><td>朝向偏了</td><td><span class="m n">−1.0</span></td></tr><tr class=""><td>停着不走</td><td><span class="m n">−2.0</span></td></tr><tr class=""><td>没摔倒</td><td><span class="p n">+0.5</span></td></tr><tr class="grp"><td colspan="2">姿态和步态</td></tr><tr class=""><td>站立时回到站姿</td><td><span class="p n">+1.5</span></td></tr><tr class=""><td>抬脚腾空够久</td><td><span class="p n">+0.5</span></td></tr><tr class=""><td>脚在地上打滑</td><td><span class="m n">−0.4</span></td></tr><tr class=""><td>脚掌没放平</td><td><span class="m n">−0.4</span></td></tr><tr class=""><td>身体倾斜</td><td><span class="m n">−3.0</span></td></tr></tbody></table></div>
+  <div class="box" style="left:624px;top:188px;width:520px"><table class="tb tb--x"><thead><tr><th>看什么</th><th>权重</th></tr></thead><tbody><tr class="grp"><td colspan="2">平顺和省力</td></tr><tr class=""><td>动作变化太快</td><td><span class="m n">−0.005</span></td></tr><tr class=""><td>关节力矩</td><td><span class="m n">−1.5×10⁻⁷</span></td></tr><tr class=""><td>关节加速度</td><td><span class="m n">−1.25×10⁻⁷</span></td></tr><tr class=""><td>机械能耗</td><td><span class="m n">−5×10⁻⁵</span></td></tr><tr class="grp"><td colspan="2">安全</td></tr><tr class=""><td>关节角度、速度碰到上限</td><td><span class="m n">各 −1.0</span></td></tr><tr class=""><td>力矩碰到上限</td><td><span class="m n">−0.01</span></td></tr><tr class=""><td>不该碰的地方碰了</td><td><span class="m n">−1.0</span></td></tr><tr class="grp"><td colspan="2">专管落脚</td></tr><tr class="on"><td>逐级踩实踏面</td><td><span class="p n">+0.5</span></td></tr><tr class="on"><td>脚插进台阶立面</td><td><span class="m n">−0.5</span></td></tr><tr class="on"><td>踩到楼梯外面</td><td><span class="m n">−0.05</span></td></tr><tr class="on"><td>踩实梅花桩顶面</td><td><span class="p n">+4.0</span></td></tr></tbody></table></div>
+  <div class="box" style="left:56px;top:566px;width:520px"><p class="note" style="position:static;font-size:16.5px"><b>权重不能直接比大小。</b>力矩一项动辄几千，所以乘的数特别小；真正影响行为的是乘完以后占多少。</p></div>
+  <p class="src">论文奖励表，楼梯与梅花桩训练</p></section>
 
-<!-- 15 · WM open-loop video -->
-<section class="slide slide--night" id="slide-15" data-chapter="4" data-title="Can the world model predict the future?">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">04 Evidence</span><span class="slash">/</span>Open-loop prediction</p>
-      <h2>Can the world model predict the future?</h2>
-      <p class="lede">One observation, the recorded actions, then 1.5 s with no new observations</p>
-    </header>
-    <div class="body wm-grid">
-      <div>
-        <div class="vtile vtile--contain wm-video"><video data-autoplay="loop" muted loop playsinline preload="auto" poster="assets/video/v06_wm_openloop_poster_mid.jpg" src="assets/video/v06_wm_openloop.mp4"></video></div>
-        <p class="wm-scale"><span>Ground truth</span><span>WM prediction</span><span>Error</span></p>
-      </div>
-      <div>
-        <p class="label">Protocol</p>
-        <ul class="dot-list" style="margin-top:6px">
-          <li>Start from one observation</li>
-          <li>Feed the recorded actions, no new observations</li>
-          <li>Predict 1.5 s ahead</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-16" data-chapter="3" data-title="治踩空：逐级踩实才给分">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_reward_poster.jpg" src="assets/video/r_reward.mp4"></video></div><div class="fx-shade fx-shade--score"></div>
+  <div class="scrim-l"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style=""><h2 class="big">治踩空：逐级踩实才给分</h2></header>
+  <div class="box" style="left:56px;top:142px;width:490px"><p class="eqn"><i>r</i> = <i>w</i> · <span class="g"><i>ρ</i></span> · <b>1</b>[ 这一级已打开，并且踩着 ]<br><span class="g"><i>ρ</i></span> = 落在踏面里的脚底点 ÷ 全部脚底点<small>脚底撒一层点，数有几成真的压在踏面上。只踩个脚尖，<i>ρ</i> 就小，分就少。</small></p><ul class="pts"><li><b>一级踩稳了，才打开下一级</b>否则它会两级一跨，或者在同一级上反复踩着刷分。</li><li><b>怎么算“踩稳”</b>看最近一小段时间，至少三成的时刻脚在踏面上。窗口长度跟着速度变：踏面深度 ÷（2 × 速度 × 时间步长），走得快，窗口就短。</li><li><b>脚的顺序不硬管</b>踩错脚一开始重重扣分，它吓得不敢迈步；改成顺序对了轻轻加分，就好了。</li></ul></div>
+  <p class="src">权重与公式取自论文；窗口与顺序的做法取自 3 月 27 日、4 月 17 日的调试记录</p><p class="tag">动画示意</p></section>
 
-<!-- 16 · Fig. 3 -->
-<section class="slide slide--paper" id="slide-16" data-chapter="4" data-title="It predicts, and the actions matter">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">04 Evidence</span><span class="slash">/</span>Fig. 3</p>
-      <h2>It predicts, and the actions matter</h2>
-      <p class="lede">Stepping stones, 1.5-s horizon, four conditions (Fig. 3)</p>
-    </header>
-    <div class="body f3-grid">
-      <div class="f3-figs">
-        <button class="zoomable" type="button" data-caption="Fig. 3a · Multi-step depth prediction on stepping stones: ground truth (GT) vs world model (WM), 0 to 1.5 s">
-          <img src="assets/fig/fig03_a_start.png" alt="Rows of ground-truth and predicted depth images from 0 to 1.5 seconds">
-          <span class="zoom-hint"><span>+</span>Enlarge</span>
-        </button>
-        <button class="zoomable" type="button" data-caption="Fig. 3b · Depth prediction error (MAE, cm) over the 1.5-s horizon for the four conditions">
-          <img src="assets/fig/fig03_b_depth.png" alt="Depth prediction error over the horizon for four conditions">
-          <span class="zoom-hint"><span>+</span>Enlarge</span>
-        </button>
-      </div>
-      <div class="f3-side">
-        <img class="f3-legend" src="assets/fig/fig03_legend.png" alt="Legend: predict with actual actions, predict with other actions, repeat initial observation, posterior reconstruction">
-        <ul class="dot-list">
-          <li><b>Depth:</b> actual actions beat both other actions and a frozen first frame over 1.5 s</li>
-          <li><b>Reward at 1.0 s:</b> MAE 0.072, correlation 0.887</li>
-        </ul>
-        <div data-punch class="card card--accent" style="margin-top:auto"><h3>Predictive context, not a planner</h3><p>Nothing is rendered or searched while walking.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-17" data-chapter="3" data-title="治磕脚：给立面装一个看不见的盒子">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">治磕脚：给每个立面装一个看不见的盒子</h2><p class="sub">等脚撞上了再罚，太晚了，而且物理引擎里“撞没撞”是个跳变，学不到该怎么改。换成看脚插进去多深，罚分就是连续的。</p></header>
+  <svg class="dg" style="left:56px;top:208px;width:520px;height:330px" viewBox="0 0 520 330" role="img" aria-label="台阶立面前的禁区盒子和脚底的采样点"><defs><marker id="ar3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="big" x="0" y="0" width="520" height="330" rx="6"/><path d="M70,270 V204 H210" fill="none" stroke="#e8e2d6" stroke-width="4"/><rect x="61" y="220" width="18" height="50" rx="2" style="fill:rgba(255,90,69,.42);stroke:#ff5a45"/><path d="M210,204 V138 H350" fill="none" stroke="#e8e2d6" stroke-width="4"/><rect x="201" y="154" width="18" height="50" rx="2" style="fill:rgba(255,90,69,.42);stroke:#ff5a45"/><path d="M350,138 V72 H490" fill="none" stroke="#e8e2d6" stroke-width="4"/><rect x="341" y="88" width="18" height="50" rx="2" style="fill:rgba(255,90,69,.42);stroke:#ff5a45"/><path d="M10,270 H70" stroke="#e8e2d6" stroke-width="4"/><g transform="translate(146,186) rotate(-6)"><rect x="0" y="0" width="112" height="18" rx="8" style="fill:#cfd5da;stroke:none"/><circle cx="8" cy="5" r="3" fill="#8fe0b8"/><circle cx="8" cy="13" r="3" fill="#8fe0b8"/><circle cx="24" cy="5" r="3" fill="#8fe0b8"/><circle cx="24" cy="13" r="3" fill="#8fe0b8"/><circle cx="40" cy="5" r="3" fill="#8fe0b8"/><circle cx="40" cy="13" r="3" fill="#8fe0b8"/><circle cx="56" cy="5" r="3" fill="#8fe0b8"/><circle cx="56" cy="13" r="3" fill="#8fe0b8"/><circle cx="72" cy="5" r="3" fill="#ff5a45"/><circle cx="72" cy="13" r="3" fill="#ff5a45"/><circle cx="88" cy="5" r="3" fill="#ff5a45"/><circle cx="88" cy="13" r="3" fill="#ff5a45"/><circle cx="104" cy="5" r="3" fill="#8fe0b8"/><circle cx="104" cy="13" r="3" fill="#8fe0b8"/></g><text class="s" x="300" y="232" text-anchor="start">红盒子：立面的禁区</text><text class="s" x="300" y="254" text-anchor="start">上沿让出 4 厘米，脚背擦过不算</text><text class="s" x="24" y="306" text-anchor="start">数脚底有几个点进了盒子，进得越多扣得越多</text></svg>
+  <figure class="shot " style="left:600px;top:208px;width:544px;height:200px"><video class="" style="object-position:42% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_tripup_poster.jpg" src="assets/video/r_tripup.mp4"></video><figcaption>上楼：脚尖磕立面</figcaption></figure>
+  <div class="box" style="left:600px;top:424px;width:544px"><ul class="pts"><li><b>还有一道“界河”</b>楼梯两侧画出不许踩的区域。不然它会发现从旁边绕过去更省事。</li><li><b>一条老经验</b>“省力”罚得太重，它就不抬腿；“腾空时间”奖得太多，它就高高抬腿慢慢放。两头都要压着调。</li></ul></div>
+  <p class="src">3 月 27 日的调试记录；权重见论文奖励表</p><p class="tag">结构示意</p></section>
 
-<!-- 17 · takeaways -->
-<section class="slide slide--paper" id="slide-17" data-chapter="5" data-title="Takeaways">
-  <div class="slide-inner">
-    <header class="slide-head reveal">
-      <p class="eyebrow"><span class="eyebrow-index">05 Wrap-up</span><span class="slash">/</span>Summary</p>
-      <h2>Takeaways</h2>
-      <p class="lede">What WM-LOCO shows</p>
-    </header>
-    <div class="body take-grid">
-      <ol class="num-list take-list">
-        <li><span class="n">01</span><div><b>Seeing is necessary, not sufficient</b><span class="t">Same depth input, PPO still fails on stones, gaps, beams.</span></div></li>
-        <li><span class="n">02</span><div><b>Predict, then act</b><span class="t">A jointly trained world model gives the policy predictive context; one stage.</span></div></li>
-        <li><span class="n">03</span><div><b>It transfers</b><span class="t">94.8% in simulation, 92.5% zero-shot on a real G1.</span></div></li>
-      </ol>
-      <p data-punch class="card card--accent closing">Teaching robots not only how to act, but what their actions lead to.</p>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-18" data-chapter="3" data-title="分数没写好，它就钻空子">
+  <div class="halves">
+    <figure class="pane"><video class="" style="object-position:36% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_hackidle_poster.jpg" src="assets/video/r_hackidle.mp4"></video><figcaption><b>怕摔，干脆原地踏步</b>活着每步 +3.0，不走只扣 0.5。改成 +0.5 和 <i>−2.0</i></figcaption></figure>
+    <figure class="pane"><video class="" style="object-position:34% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_hackround_poster.jpg" src="assets/video/r_hackround.mp4"></video><figcaption><b>台阶难走，从旁边绕过去</b>先练了躲障碍，它把楼梯也当障碍。去掉这一课，两侧加“界河”</figcaption></figure>
+  </div><div class="fx-shade fx-shade--top"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">分数没写好，它就钻空子</h2></header>
+  <p class="src">1 月 23 日、2 月 6 日的调试记录；现权重见论文奖励表</p><p class="tag">动画示意</p></section>
 
-<!-- 18 · community -->
-<section class="slide slide--paper" id="slide-18" data-chapter="5" data-title="Join the D-Robotics community">
-  <img class="brand-mark" src="assets/media/d-robotics-logo.png" alt="" aria-hidden="true">
-  <div class="slide-inner community" style="justify-content:center">
-    <p class="eyebrow reveal" style="justify-content:center"><span class="eyebrow-index">Community</span><span class="slash">/</span>Stay in touch</p>
-    <h2 class="reveal">Join the D-Robotics community</h2>
-    <p class="lede">Scan to follow for releases, demos and community events.</p>
-    <div class="qr-row">
-      <div class="qr"><img src="assets/media/qr-discord.png" alt="QR code: D-Robotics Discord"><b>Discord</b></div>
-      <div class="qr"><img src="assets/media/qr-linkedin.png" alt="QR code: D-Robotics LinkedIn"><b>LinkedIn</b></div>
-      <div class="qr"><img src="assets/media/qr-x.png" alt="QR code: D-Robotics on X"><b>X</b></div>
-    </div>
-    <p class="paper-link">Paper: <b>arxiv.org/abs/2609.02542</b></p>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-19" data-chapter="3" data-title="调奖励：症状、原因、改法">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">调奖励：看症状，找原因</h2></header>
+  <div class="box" style="left:56px;top:142px;width:1088px"><table class="tb "><thead><tr><th>看到的现象</th><th>真正的原因</th><th>怎么改</th><th>结果</th></tr></thead><tbody><tr class=""><td>难度卡在第 2 档上不去</td><td>平地那套罚分直接搬来，太重；升级条件又太严</td><td>放宽罚分，改升级规则</td><td><span class="p">8 天到 2.0 档，变成 1.6 天到 3.2 档</span></td></tr><tr class=""><td>分数怎么练都不涨</td><td>“动作变化”罚得太重，速度奖励的峰又太尖，稍微偏一点就是 0 分</td><td>罚分调低，把速度奖励的峰放宽</td><td><span class="p">重新开始涨</span></td></tr><tr class=""><td>站着不动时一直抖</td><td>全程罚“动作变化”，它想小幅修正也不敢，越憋越抖</td><td>站立时单独打分，只在快站好时才罚变化</td><td><span class="p">能站定</span></td></tr><tr class=""><td>离站姿太远就学不回来</td><td>指数形状的奖励，远处几乎是平的，没有方向</td><td>远处补一个平方项，给它一个坡</td><td><span class="p">再远也能拉回来</span></td></tr><tr class=""><td>脚总踩在台阶边沿</td><td>踩到就有分，没说要踩在中间</td><td>按脚底点的比例给分，见前两页</td><td><span class="p">整掌踩实</span></td></tr></tbody></table></div>
+  <div class="box" style="left:56px;top:484px;width:530px"><p class="eqn">站立：<i>r</i> = exp( −‖<i>q</i> − <i>q</i><sub>站姿</sub>‖² / <i>σ</i>² )<small>越接近标准站姿分越高。<i>σ</i> 决定这个峰有多宽。</small></p></div>
+  <div class="box" style="left:614px;top:484px;width:530px"><p class="eqn">少动：<i>r</i> = −‖Δ<i>a</i>‖² · exp( −‖<i>q</i> − <i>q</i><sub>站姿</sub>‖² / <i>σ<sub>a</sub></i>² )<small>没站好的时候不罚，先让它调；快站好了才要求别动。</small></p></div>
+  <p class="src">1 月到 4 月的训练周报</p></section>
 
-<!-- 19 · thanks -->
-<section class="slide slide--night" id="slide-19" data-chapter="5" data-title="Thank you · Q&amp;A">
-  <span class="thanks-glow" aria-hidden="true"></span>
-  <div class="slide-inner" style="padding:40px 52px 34px">
-    <p class="eyebrow"><span class="signal-dot"></span>D-Robotics Frontier #02</p>
-    <div style="margin:auto 0">
-      <p class="thanks-word reveal">Thank you<i>.</i></p>
-      <p class="thanks-qa reveal"><span>Up next</span>Q&amp;A</p>
-    </div>
-    <div class="thanks-bottom">
-      <p>Teaching robots not only how to act, but what their actions lead to.</p>
-      <p class="muted">WM-LOCO · arXiv 2609.02542<br>Yuxi Liu · D-Robotics</p>
-    </div>
-  </div>
-</section>
+<section class="slide slide--fx" id="slide-20" data-chapter="3" data-title="走得像个人">
+  <div class="fx "><video class="" style="object-position:60% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_ustair_poster.jpg" src="assets/video/p_ustair.mp4"></video></div><div class="fx-shade fx-shade--left"></div>
+  <div class="scrim-l"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="on">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style=""><h2 class="big">走得像个人：AMP</h2></header>
+  <div class="box" style="left:56px;top:142px;width:450px"><p class="note" style="position:static">只靠上面这些分数，它能上楼，可是姿势会很怪。“像人”很难写成公式，于是让另一个网络来当裁判。</p><ul class="pts"><li><b>裁判网络</b>一边看真人的动作捕捉数据，一边看机器人的动作，学着分辨哪个是人。</li><li><b>骗过裁判就加分</b>机器人的动作越难和真人区分，分越高。它不用模仿某一段动作，只要风格像。</li><li><b>从哪来</b>伯克利的 Peng 等人 2021 年提出，最早用来做电影和游戏里的虚拟角色，后来成了人形机器人的常用配方。</li><li><b>一个取舍</b>去掉它，难度爬得更慢，因为人的走法本身就是一个很好的起点。</li></ul></div>
+  <p class="src">AMP：arXiv 2104.02180；取舍一条取自 1 月 16 日的对照试验</p><p class="tag">仿真渲染</p></section>
 
+<section class="slide slide--fx" id="slide-21" data-chapter="4" data-title="楼梯能走，换成梅花桩就是 0">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/d_ppofail_poster.jpg" src="assets/video/d_ppofail.mp4"></video></div><div class="fx-shade fx-shade--ppo"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style=""><h2 class="big">楼梯能走，换成梅花桩就是 0</h2><p class="sub">同样的相机、同样的奖励、同样的训练量，只用 PPO。</p></header>
+  <div class="stats"><div class="stat ok"><b class="num">89.9%</b><span>楼梯</span></div><div class="stat "><b class="num">0%</b><span>梅花桩</span></div><div class="stat "><b class="num">0%</b><span>断桥</span></div><div class="stat "><b class="num">0%</b><span>独木桥</span></div></div>
+  <p class="src">论文表 I，PPO 对照组，简单、中等、困难三档的平均成功率</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-22" data-chapter="4" data-title="为什么训不起来">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">为什么训不起来</h2></header>
+  <svg class="dg" style="left:56px;top:160px;width:540px;height:330px" viewBox="0 0 540 330" role="img" aria-label="脚要落下的时候，目标桩已经不在相机画面里"><defs><marker id="ar4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><path d="M0,250 H56 V290 H0 M196,250 H266 V290 H196 M406,250 H476 V290 H406" fill="none" stroke="#e8e2d6" stroke-width="4"/><path d="M150,30 L250,250 L520,250 Z" fill="rgba(255,106,61,.16)" stroke="#ff6a3d" stroke-width="1.5"/><circle cx="150" cy="30" r="9" fill="#ff6a3d"/><text class="s o" x="166" y="28" text-anchor="start">相机</text><text class="s o" x="330" y="190" text-anchor="start">看得到的范围</text><text class="s" x="231" y="316" text-anchor="middle">要踩的这根桩：已经出了画面</text><text class="s" x="28" y="316" text-anchor="middle">脚下</text><text class="s" x="441" y="316" text-anchor="middle">前面的桩</text><path d="M40,240 Q120,150 226,240" fill="none" stroke="#8fe0b8" stroke-width="2.5" stroke-dasharray="7 6"/><text class="s gr" x="74" y="172" text-anchor="start">这一脚</text></svg>
+  <div class="box" style="left:630px;top:142px;width:514px"><ul class="pts"><li><b>一步踩错，这一局就结束</b>楼梯踩歪了还能补一步，梅花桩踩歪就掉下去。随机试出一次完整的成功几乎不可能，也就没有高分的经验可学。</li><li><b>脚落下去的时候，已经看不见桩了</b>相机看的是前面。等桩到了脚下，它早就出了画面。只看当前这一帧，信息根本不够，得记得刚才看到过什么。</li><li><b>这一步的好坏，两步以后才知道</b>第一步跨大了，第二步才没地方放。分数来得晚，很难算到第一步头上。</li><li><b>楼梯为什么能混过去</b>每一级都连着，间隔也一样，看一眼走一步大多能踩上。</li></ul></div>
+  <div class="box" style="left:56px;top:520px;width:1088px"><p class="note" style="position:static"><b>缺的是两样东西：</b>记得住刚才看到的，算得出接下来会怎样。</p></div>
+  <p class="tag">结构示意</p></section>
+
+<section class="slide slide--fx" id="slide-23" data-chapter="4" data-title="世界模型：脑子里的小仿真器">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_ghost_poster.jpg" src="assets/video/r_ghost.mp4"></video></div><div class="fx-shade fx-shade--left"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="width:420px"><h2 class="big">世界模型：脑子<br>里的小仿真器</h2></header>
+  <div class="box" style="left:56px;top:196px;width:340px"><p class="eqn" style="font-family:var(--sans);font-size:17px">记忆 + 准备做的动作<br>→ 接下来的画面、身体、得分</p><ul class="pts"><li><b>和仿真器的区别</b>仿真器是人写的物理规则。世界模型是一个网络，自己从经验里学出来的。</li><li><b>和策略的区别</b>策略回答“怎么动”，世界模型回答“这么动了会怎样”。</li><li><b>学它不用标注</b>每走一步，真实的下一帧就是答案。</li></ul></div>
+  <span class="glabel " style="left:470px;top:214px">现在</span><span class="glabel g" style="left:556px;top:158px">0.5 秒后</span><span class="glabel g" style="left:612px;top:126px">1 秒后</span><span class="glabel g" style="left:700px;top:72px">1.5 秒后</span>
+  <p class="tag">动画示意</p></section>
+
+<section class="slide slide--fx" id="slide-24" data-chapter="4" data-title="这类世界模型从哪来：Dreamer">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">这类世界模型从哪来：Dreamer 一家</h2><p class="sub">我们用的结构叫 RSSM，循环状态空间模型，来自谷歌的 Dreamer 系列。它是一步一步从玩具任务走到真机器人的。</p></header>
+  <div class="tl" style="top:196px"><div><b>2018</b><strong>PlaNet</strong>第一次提出 RSSM。只看像素，学会倒立摆、猎豹奔跑这些小任务，需要的试错比前人少约 200 倍。</div><div><b>2020</b><strong>Dreamer</strong>不再每一步现场搜索，直接在“想象”出来的未来里训练策略。</div><div><b>2021</b><strong>DreamerV2</strong>把随机状态换成离散的类别。单张显卡，在 55 个 Atari 游戏上达到人类水平。</div><div><b>2022</b><strong>DayDreamer</strong>搬到真的四足机器狗上，不用仿真器，约 1 小时从躺着学会走路。</div><div><b>2023</b><strong>DreamerV3</strong>一套参数做 150 多个任务，第一个不看人类数据，在《我的世界》里从零挖到钻石。2025 年登上 Nature。</div></div>
+  <div class="crd" style="top:462px;grid-template-columns:repeat(2,1fr)"><div style=""><b>我们从它那里拿来的</b>RSSM 的结构、离散的随机状态、先验和后验互相对齐的训练方法。</div><div style=""><b>我们改掉的</b>Dreamer 在想象里训练策略。我们有几万台并行仿真，真实经验不缺，所以策略还是用 PPO 学，世界模型负责提供记忆和预判。</div></div>
+  <p class="src">arXiv 1811.04551、1912.01603、2010.02193、2206.14176、2301.04104；Nature 640, 647–653</p></section>
+
+<section class="slide slide--fx" id="slide-25" data-chapter="4" data-title="WM-LOCO 的整体结构">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">WM-LOCO 的整体结构</h2></header>
+  <svg class="dg" style="left:56px;top:146px;width:1088px;height:470px" viewBox="0 0 1088 470" role="img" aria-label="WM-LOCO 结构图：世界模型和策略"><defs><marker id="ar5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="big" x="214" y="8" width="500" height="312" rx="8"/><text class="h o" x="228" y="32" text-anchor="start">世界模型　每秒 10 次</text><rect class="bigg" x="214" y="338" width="866" height="126" rx="8"/><text class="h gr" x="228" y="454" text-anchor="start">策略　每秒 50 次</text><rect class="" x="0" y="66" width="168" height="62" rx="5"/><text class="h" x="84.0" y="94.0" text-anchor="middle">头部深度图</text><text class="s" x="84.0" y="114.0" text-anchor="middle">当前这一帧</text><rect class="" x="0" y="214" width="168" height="62" rx="5"/><text class="h" x="84.0" y="242.0" text-anchor="middle">身体感觉</text><text class="s" x="84.0" y="262.0" text-anchor="middle">关节、角速度、重力</text><rect class="" x="0" y="356" width="168" height="40" rx="5"/><text class="h" x="84.0" y="382.0" text-anchor="middle">速度指令</text><rect class="" x="0" y="412" width="168" height="40" rx="5"/><text class="h" x="84.0" y="438.0" text-anchor="middle">最近 5 步历史</text><rect class="w" x="238" y="140" width="112" height="62" rx="5"/><text class="h" x="294.0" y="168.0" text-anchor="middle">编码器</text><text class="s" x="294.0" y="188.0" text-anchor="middle">压缩成特征 e</text><rect class="w" x="402" y="140" width="128" height="62" rx="5"/><text class="h" x="466.0" y="168.0" text-anchor="middle">随机状态 z</text><text class="s" x="466.0" y="188.0" text-anchor="middle">32 组 × 32 类</text><rect class="w" x="402" y="238" width="128" height="62" rx="5"/><text class="h" x="466.0" y="266.0" text-anchor="middle">记忆 h</text><text class="s" x="466.0" y="286.0" text-anchor="middle">GRU，512 维</text><rect class="w" x="402" y="50" width="128" height="52" rx="5"/><text class="h" x="466.0" y="82.0" text-anchor="middle">只凭记忆先猜</text><rect class="" x="590" y="50" width="108" height="40" rx="5"/><text class="h" x="644.0" y="76.0" text-anchor="middle">还原深度</text><rect class="" x="590" y="104" width="108" height="40" rx="5"/><text class="h" x="644.0" y="130.0" text-anchor="middle">还原身体</text><rect class="" x="590" y="158" width="108" height="40" rx="5"/><text class="h" x="644.0" y="184.0" text-anchor="middle">预测得分</text><path class="l " style="marker-end:url(#ar5)" d="M170,97 H200 V158 H236"/><path class="l " style="marker-end:url(#ar5)" d="M170,238 H200 V184 H236"/><path class="l lo" style="marker-end:url(#aro5)" d="M352,171 H399"/><path class="l lo" style="marker-end:url(#aro5)" d="M466,236 V204"/><path class="l lo" style="marker-end:url(#aro5)" d="M402,262 H376 V76 H399"/><path class="l lo dash flow" style="marker-end:url(#aro5)" d="M466,102 V138"/><text class="s o" x="476" y="126" text-anchor="start">对答案</text><path class="l " style="marker-end:url(#ar5)" d="M532,171 H560 V70 H588"/><path class="l " style="marker-end:url(#ar5)" d="M560,124 H588"/><path class="l " style="marker-end:url(#ar5)" d="M560,178 H588"/><path class="l lo dash flow" style="marker-end:url(#aro5)" d="M530,190 H548 V256 H532"/><rect class="a" x="420" y="376" width="118" height="50" rx="5"/><text class="h" x="479.0" y="398.0" text-anchor="middle">预判特征</text><text class="s" x="479.0" y="418.0" text-anchor="middle">128 维</text><rect class="a" x="590" y="368" width="150" height="66" rx="5"/><text class="h" x="665.0" y="398.0" text-anchor="middle">混合专家</text><text class="s" x="665.0" y="418.0" text-anchor="middle">几个小网络分工</text><rect class="a" x="800" y="350" width="110" height="44" rx="5"/><text class="h" x="855.0" y="378.0" text-anchor="middle">动作头</text><rect class="a" x="800" y="408" width="110" height="44" rx="5"/><text class="h" x="855.0" y="436.0" text-anchor="middle">价值头</text><rect class="a" x="960" y="350" width="108" height="44" rx="5"/><text class="h" x="1014.0" y="378.0" text-anchor="middle">29 个关节</text><path class="l lg flow" style="marker-end:url(#arg5)" d="M466,302 V374"/><text class="s gr" x="476" y="352" text-anchor="start"></text><path class="l lg" style="marker-end:url(#arg5)" d="M540,401 H588"/><path class="l " style="marker-end:url(#ar5)" d="M170,376 H392 V440 H664 V436"/><path class="l " style="marker-end:url(#ar5)" d="M170,432 H392"/><path class="l lg" style="marker-end:url(#arg5)" d="M742,392 H770 V372 H798"/><path class="l lg" style="marker-end:url(#arg5)" d="M770,392 V430 H798"/><path class="l lg" style="marker-end:url(#arg5)" d="M912,372 H958"/><path class="l lo dash flow" style="marker-end:url(#aro5)" d="M1014,348 V292 H532"/><text class="s o" x="780" y="284" text-anchor="start">刚做过的动作送回去，推动记忆往前走</text><text class="h" x="760" y="34" text-anchor="start">三个要点</text><text class="s" x="760" y="62" text-anchor="start">1. 深度图只给世界模型看，策略拿不到</text><text class="s" x="760" y="86" text-anchor="start">2. 策略拿到的是记忆 h，不是预测的画面</text><text class="s" x="760" y="110" text-anchor="start">3. 两部分从零一起训，没有老师网络，</text><text class="s" x="760" y="130" text-anchor="start">    没有预训练，也不做现场搜索</text><text class="s o" x="760" y="166" text-anchor="start">还原和预测只在训练时用来逼 h 记住</text><text class="s o" x="760" y="186" text-anchor="start">有用的东西，上真机时不用算。</text></svg>
+  <p class="src">论文图 2 与方法一节；维度取自训练配置</p></section>
+
+<section class="slide slide--fx" id="slide-26" data-chapter="4" data-title="打开 RSSM：先猜，再看，再改">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">打开 RSSM：先猜，再看，再改</h2></header>
+  <svg class="dg" style="left:56px;top:150px;width:540px;height:340px" viewBox="0 0 540 340" role="img" aria-label="RSSM 按时间展开：记忆往前推，先猜，再用观测修正"><defs><marker id="ar6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="w" x="20" y="96" width="104" height="50" rx="5"/><text class="h" x="72.0" y="127.0" text-anchor="middle">记忆 h</text><rect class="a" x="20" y="188" width="104" height="44" rx="5"/><text class="h" x="72.0" y="216.0" text-anchor="middle">看图修正 z</text><rect class="w" x="20" y="18" width="104" height="44" rx="5"/><text class="h" x="72.0" y="46.0" text-anchor="middle">先猜 ẑ</text><rect class="" x="20" y="268" width="104" height="36" rx="5"/><text class="h" x="72.0" y="292.0" text-anchor="middle">画面、身体</text><text class="s" x="72" y="328" text-anchor="middle">t−1</text><path class="l lo" style="marker-end:url(#aro6)" d="M72,94 V65"/><path class="l lg" style="marker-end:url(#arg6)" d="M60,148 V185"/><path class="l lg" style="marker-end:url(#arg6)" d="M72,266 V235"/><path class="l dash flow" style="marker-end:url(#ar6)" d="M17,208 C-2,170 -2,80 17,44"/><path class="l lo" style="marker-end:url(#aro6)" d="M126,121 H216"/><path class="l " style="marker-end:url(#ar6)" d="M126,204 C170,200 180,150 217,134"/><text class="s" x="172" y="112" text-anchor="middle">动作 a</text><rect class="w" x="220" y="96" width="104" height="50" rx="5"/><text class="h" x="272.0" y="127.0" text-anchor="middle">记忆 h</text><rect class="a" x="220" y="188" width="104" height="44" rx="5"/><text class="h" x="272.0" y="216.0" text-anchor="middle">看图修正 z</text><rect class="w" x="220" y="18" width="104" height="44" rx="5"/><text class="h" x="272.0" y="46.0" text-anchor="middle">先猜 ẑ</text><rect class="" x="220" y="268" width="104" height="36" rx="5"/><text class="h" x="272.0" y="292.0" text-anchor="middle">画面、身体</text><text class="s" x="272" y="328" text-anchor="middle">t</text><path class="l lo" style="marker-end:url(#aro6)" d="M272,94 V65"/><path class="l lg" style="marker-end:url(#arg6)" d="M260,148 V185"/><path class="l lg" style="marker-end:url(#arg6)" d="M272,266 V235"/><path class="l dash flow" style="marker-end:url(#ar6)" d="M217,208 C198,170 198,80 217,44"/><path class="l lo" style="marker-end:url(#aro6)" d="M326,121 H416"/><path class="l " style="marker-end:url(#ar6)" d="M326,204 C370,200 380,150 417,134"/><text class="s" x="372" y="112" text-anchor="middle">动作 a</text><rect class="w" x="420" y="96" width="104" height="50" rx="5"/><text class="h" x="472.0" y="127.0" text-anchor="middle">记忆 h</text><rect class="a" x="420" y="188" width="104" height="44" rx="5"/><text class="h" x="472.0" y="216.0" text-anchor="middle">看图修正 z</text><rect class="w" x="420" y="18" width="104" height="44" rx="5"/><text class="h" x="472.0" y="46.0" text-anchor="middle">先猜 ẑ</text><rect class="" x="420" y="268" width="104" height="36" rx="5"/><text class="h" x="472.0" y="292.0" text-anchor="middle">画面、身体</text><text class="s" x="472" y="328" text-anchor="middle">t+1</text><path class="l lo" style="marker-end:url(#aro6)" d="M472,94 V65"/><path class="l lg" style="marker-end:url(#arg6)" d="M460,148 V185"/><path class="l lg" style="marker-end:url(#arg6)" d="M472,266 V235"/><path class="l dash flow" style="marker-end:url(#ar6)" d="M417,208 C398,170 398,80 417,44"/></svg>
+  <div class="box" style="left:630px;top:138px;width:514px"><table class="tb tb--s"><thead><tr><th>部件</th><th>式子</th><th>干什么</th></tr></thead><tbody><tr class=""><td>记忆 h</td><td><span class="n">h<sub>t</sub> = GRU( h<sub>t−1</sub>, z<sub>t−1</sub>, a<sub>t−1</sub> )</span></td><td>把看过的、做过的都压在里面</td></tr><tr class=""><td>先猜</td><td><span class="n">ẑ<sub>t</sub> ~ p( · | h<sub>t</sub> )</span></td><td>还没看画面，只凭记忆猜</td></tr><tr class=""><td>看图修正</td><td><span class="n">z<sub>t</sub> ~ q( · | h<sub>t</sub>, e<sub>t</sub> )</span></td><td>看到真画面，得到更准的</td></tr><tr class=""><td>还原</td><td><span class="n">画面、身体、得分 = D( h<sub>t</sub>, z<sub>t</sub> )</span></td><td>检查记的东西够不够用</td></tr></tbody></table></div>
+  <div class="box" style="left:630px;top:366px;width:514px"><p class="eqn"><span style="font-size:18.5px">损失 = 身体² + 画面² + 得分 + KL( <span class="g">修正后</span> ‖ <span class="c">先猜的</span> )</span><small>前三项逼它记得全，最后一项逼它猜得准：不看画面猜出来的，要和看了画面的一致。“先猜”靠近“修正后”的力度 0.5，反过来 0.1。</small></p></div>
+  <div class="crd" style="top:518px;grid-template-columns:repeat(3,1fr)"><div style=""><b>为什么要两个状态</b>h 是确定的，记得久；z 是随机的，装得下“说不准”的事。</div><div style=""><b>为什么 z 用类别</b>台阶在不在、脚着没着地，本来就是跳变，选类别比给小数更贴切。</div><div style=""><b>为什么动作要送进去</b>同样的画面，迈大步和迈小步，下一帧完全不同。</div></div>
+  <p class="src">论文方法一节</p></section>
+
+<section class="slide slide--fx" id="slide-27" data-chapter="4" data-title="蒙上眼，往后猜 1.5 秒">
+  <div class="scene"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/d_scene_poster.jpg" src="assets/video/d_scene.mp4"></video></div><div class="fx-shade fx-shade--scene"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--low" style="width:440px"><h2 class="big">蒙上眼，<br>往后猜 1.5 秒</h2><p class="sub">只给它 1.5 秒前的画面，和这之后做过的动作，连猜 15 拍。猜的得分平均只差 0.07，和真实得分的相关系数 0.887。</p></header>
+  <div class="duo"><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/d_true_poster.jpg" src="assets/video/d_true.mp4"></video><figcaption>相机真正看到的</figcaption></figure><figure class="hot"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/d_pred_poster.jpg" src="assets/video/d_pred.mp4"></video><figcaption>它 1.5 秒前就猜好的</figcaption></figure></div>
+  <p class="src">论文多步预测实验；得分的两个数为往后 1 秒处；越亮越近</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-28" data-chapter="4" data-title="地形突然变了，预测帮它提前改步子">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">地形突然变了，预测帮它提前改步子</h2><p class="sub">前面本来是平路，两步之外突然断开 0.8 米。</p></header>
+  <svg class="dg" style="left:56px;top:186px;width:1088px;height:330px" viewBox="0 0 1088 330" role="img" aria-label="有没有预测的对比：提前调整步幅，最后一脚落在边沿"><defs><marker id="ar7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg7" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><text class="h" x="0" y="20" text-anchor="start">看到再反应</text><text class="s" x="118" y="20" text-anchor="start">步子还按老节奏走，到边上才发现迈不过去，来不及调</text><rect x="0" y="110" width="560" height="20" rx="2" style="fill:#d9d2c5;stroke:none"/><rect x="808" y="110" width="280" height="20" rx="2" style="fill:#d9d2c5;stroke:none"/><rect x="30" y="96" width="62" height="13" rx="6" style="fill:#cfd5da;stroke:none"/><rect x="196" y="96" width="62" height="13" rx="6" style="fill:#cfd5da;stroke:none"/><path d="M61,90 Q144.0,36.879999999999995 227,90" fill="none" stroke="rgba(243,238,228,.5)" stroke-width="2.4" stroke-dasharray="6 6"/><rect x="362" y="96" width="62" height="13" rx="6" style="fill:#cfd5da;stroke:none"/><path d="M227,90 Q310.0,36.879999999999995 393,90" fill="none" stroke="rgba(243,238,228,.5)" stroke-width="2.4" stroke-dasharray="6 6"/><path d="M393,90 Q500,40 598,144" fill="none" stroke="#ff5a45" stroke-width="3"/><rect x="566" y="142" width="62" height="13" rx="6" transform="rotate(38 597 148)" style="fill:#ff5a45;stroke:none"/><text class="h gr" x="0" y="210" text-anchor="start">提前算好</text><text class="s" x="100" y="210" text-anchor="start">两步以前就开始改步子，最后一脚正好落在边沿，再一步跨过去</text><rect x="0" y="308" width="560" height="20" rx="2" style="fill:#d9d2c5;stroke:none"/><rect x="808" y="308" width="280" height="20" rx="2" style="fill:#d9d2c5;stroke:none"/><rect x="30" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><rect x="196" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><path d="M61,288 Q144.0,234.88 227,288" fill="none" stroke="#8fe0b8" stroke-width="2.4" stroke-dasharray="6 6"/><rect x="362" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><path d="M227,288 Q310.0,234.88 393,288" fill="none" stroke="#8fe0b8" stroke-width="2.4" stroke-dasharray="6 6"/><rect x="494" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><path d="M393,288 Q459.0,245.76 525,288" fill="none" stroke="#8fe0b8" stroke-width="2.4" stroke-dasharray="6 6"/><rect x="836" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><path d="M525,288 Q696.0,178.56 867,288" fill="none" stroke="#8fe0b8" stroke-width="2.4" stroke-dasharray="6 6"/><rect x="990" y="294" width="62" height="13" rx="6" style="fill:#8fe0b8;stroke:none"/><path d="M867,288 Q944.0,238.72 1021,288" fill="none" stroke="#8fe0b8" stroke-width="2.4" stroke-dasharray="6 6"/><text class="s" x="684" y="128" text-anchor="middle">断口 0.8 米</text><text class="s" x="684" y="326" text-anchor="middle">断口 0.8 米</text><text class="s gr" x="452" y="240" text-anchor="middle">这一步特意迈小</text></svg>
+  <div class="crd" style="top:536px;grid-template-columns:repeat(1,1fr)"><div style=""><b>同一个道理</b>上楼时台阶突然变高，要在前一步就把重心送出去、腿抬高；桩子偏到一边，要在前一步就把脚往那边摆。等看到脚下再改，都晚了。</div></div>
+  <p class="tag">结构示意</p></section>
+
+<section class="slide slide--fx" id="slide-29" data-chapter="4" data-title="想得慢一点，动得快一点">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">想得慢一点，动得快一点</h2><p class="sub">世界模型每想一次，预判特征更新一次，策略接着用它动五次。</p></header>
+  <div class="lanes" style="top:200px">
+    <div class="lane lane--wm"><div class="ln-h"><b>想</b><span>世界模型</span><em>每秒 10 次</em></div><div class="ticks"><i style="--d:0.000s"></i><i style="--d:0.500s"></i><i style="--d:1.000s"></i><i style="--d:1.500s"></i><i style="--d:2.000s"></i><i style="--d:2.500s"></i><i style="--d:3.000s"></i><i style="--d:3.500s"></i><i style="--d:4.000s"></i><i style="--d:4.500s"></i></div></div>
+    <svg class="pass" viewBox="0 0 800 60" aria-hidden="true"><path style="--d:0.00s" d="M40,4 V52"/><path style="--d:0.50s" d="M120,4 V52"/><path style="--d:1.00s" d="M200,4 V52"/><path style="--d:1.50s" d="M280,4 V52"/><path style="--d:2.00s" d="M360,4 V52"/><path style="--d:2.50s" d="M440,4 V52"/><path style="--d:3.00s" d="M520,4 V52"/><path style="--d:3.50s" d="M600,4 V52"/><path style="--d:4.00s" d="M680,4 V52"/><path style="--d:4.50s" d="M760,4 V52"/></svg>
+    <div class="lane lane--pi"><div class="ln-h"><b>动</b><span>控制策略</span><em>每秒 50 次</em></div><div class="ticks"><i style="--d:0.000s"></i><i style="--d:0.100s"></i><i style="--d:0.200s"></i><i style="--d:0.300s"></i><i style="--d:0.400s"></i><i style="--d:0.500s"></i><i style="--d:0.600s"></i><i style="--d:0.700s"></i><i style="--d:0.800s"></i><i style="--d:0.900s"></i><i style="--d:1.000s"></i><i style="--d:1.100s"></i><i style="--d:1.200s"></i><i style="--d:1.300s"></i><i style="--d:1.400s"></i><i style="--d:1.500s"></i><i style="--d:1.600s"></i><i style="--d:1.700s"></i><i style="--d:1.800s"></i><i style="--d:1.900s"></i><i style="--d:2.000s"></i><i style="--d:2.100s"></i><i style="--d:2.200s"></i><i style="--d:2.300s"></i><i style="--d:2.400s"></i><i style="--d:2.500s"></i><i style="--d:2.600s"></i><i style="--d:2.700s"></i><i style="--d:2.800s"></i><i style="--d:2.900s"></i><i style="--d:3.000s"></i><i style="--d:3.100s"></i><i style="--d:3.200s"></i><i style="--d:3.300s"></i><i style="--d:3.400s"></i><i style="--d:3.500s"></i><i style="--d:3.600s"></i><i style="--d:3.700s"></i><i style="--d:3.800s"></i><i style="--d:3.900s"></i><i style="--d:4.000s"></i><i style="--d:4.100s"></i><i style="--d:4.200s"></i><i style="--d:4.300s"></i><i style="--d:4.400s"></i><i style="--d:4.500s"></i><i style="--d:4.600s"></i><i style="--d:4.700s"></i><i style="--d:4.800s"></i><i style="--d:4.900s"></i></div></div>
+    <p class="axis1"><span>0</span><span>1 秒（放慢 5 倍）</span></p>
+  </div>
+  <div class="crd" style="top:506px;grid-template-columns:repeat(3,1fr)"><div style=""><b>为什么想得慢</b>地形 0.1 秒里变不了多少，往后猜 15 拍就能看到 1.5 秒以后，拍子太密反而看不远。</div><div style=""><b>为什么动得快</b>脚着地、被人推，都是几十毫秒的事，慢了就来不及补救。</div><div style=""><b>省算力</b>带图像的大网络一秒只跑 10 次，机器人身上的小电脑 Jetson Orin 就够用。</div></div>
+  <p class="src">论文方法一节与真机设置</p></section>
+
+<section class="slide slide--fx" id="slide-30" data-chapter="4" data-title="把世界模型训好，难在哪">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">把世界模型训好，难在哪</h2><p class="sub">世界模型和策略一起学，互为老师，也会互相拖累。下面这些坑都是练了几天才发现的。</p></header>
+  <div class="box" style="left:56px;top:194px;width:1088px"><table class="tb "><thead><tr><th>现象</th><th>原因</th><th>怎么解决</th></tr></thead><tbody><tr class=""><td>策略突然“失明”，走不动了</td><td>中途接着练时，存放经验的仓库是空的。世界模型只能拿一点点新数据学，特征整个漂走，策略拿到的预判变了意思</td><td>先冻结世界模型约 1500 轮，等仓库装满再放开；或者只载入网络权重，约 30 轮自己恢复</td></tr><tr class=""><td>只会预测成功的样子</td><td>只拿走得好的数据来学，它不知道踩空是什么后果</td><td>成功和失败的经验一起学，攒了 2 亿帧</td></tr><tr class=""><td>记忆要开多大</td><td>太小记不住前面的桩，太大真机上算不动</td><td>试了几档，512 维最合适</td></tr><tr class=""><td>画面变清楚，反而走差了</td><td>画面误差是逐个像素加起来的，像素多 16 倍，这一项就大 16 倍，把别的都压住了</td><td>权重同步降到十六分之一</td></tr><tr class=""><td>教师带学生，流程太长</td><td>先训一个看得到真实地形的老师，再教学生，两头都要调</td><td>去掉老师，记忆直接喂给策略，一起从零训，一次就训成</td></tr></tbody></table></div>
+  <p class="src">4 月到 6 月的训练记录</p></section>
+
+<section class="slide slide--fx" id="slide-31" data-chapter="4" data-title="和传统 PPO 的区别">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">和只用 PPO 比，变了什么</h2><p class="sub">PPO 没有被换掉，它还是负责更新策略。变的是策略看到的东西。</p></header>
+  <div class="box" style="left:56px;top:190px;width:1088px"><table class="tb "><thead><tr><th></th><th>只用 PPO</th><th>WM-LOCO</th></tr></thead><tbody><tr class=""><td>深度图去哪</td><td>经过一个小卷积网络，直接进策略</td><td><em>只进世界模型</em>，策略读它的记忆</td></tr><tr class=""><td>记不记得刚才看到的</td><td>不记得，只有这一帧</td><td><em>记得</em>，512 维的记忆一直往前推</td></tr><tr class=""><td>靠什么学会看懂画面</td><td>只靠奖励，信号又少又晚</td><td><em>还要还原画面、身体和得分</em>，每一帧都有答案</td></tr><tr class=""><td>知不知道动作的后果</td><td>不知道，只知道这样做平均分高</td><td><em>知道</em>，动作送进记忆，预测下一步</td></tr><tr class=""><td>经验怎么用</td><td>用一次就扔</td><td>策略用新数据；世界模型还从仓库里反复学</td></tr><tr class=""><td>每轮训练时间</td><td>约 13 秒</td><td>约 19 秒，其中世界模型占 6 秒</td></tr><tr class=""><td>相同的部分</td><td>传感器、奖励、AMP、混合专家、训练量</td><td>全部一样，所以差别只来自世界模型</td></tr></tbody></table></div>
+  <p class="src">论文对照组设置；时间取自现在版本的训练日志，单卡 4096 台</p></section>
+
+<section class="slide slide--fx" id="slide-32" data-chapter="4" data-title="四种地形，都过了九成">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="on">世界模型</span><span class="">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--side fx-copy--d" style="width:380px"><h2 class="big">四种地形，<br>都过了九成</h2></header>
+  <div class="box" style="left:56px;top:196px;width:380px"><ul class="pts"><li><b>步子大了 25.6%</b>楼梯上两边都能走，但它走得更从容。</li><li><b>身体晃动小了 28.9%</b>用骨盆的加速度来量。</li><li><b>去掉世界模型</b>断桥超过 0.4 米就全部失败。</li><li><b>去掉混合专家</b>只剩最窄的断桥能过，几种地形的走法互相打架。</li><li><b>去掉历史</b>主要在宽的断桥上掉分。</li></ul></div>
+  <div class="chart-card" data-chart style="left:470px">
+    <div class="legend2"><em>成功率（%）</em><span><i style="background:#8d857a"></i>只用 PPO</span><span><i style="background:var(--s-wm)"></i><b>加上世界模型</b></span></div>
+    <svg class="chart-svg" viewBox="0 0 720 470" role="img" aria-label="四种地形的成功率：只用 PPO 对比 加上世界模型"></svg>
+    <div class="chart-tip" hidden></div>
+  </div>
+  <p class="src">论文表 I（三档难度平均）、步态表与消融实验</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-33" data-chapter="5" data-title="仿真里学会了，真机就会走吗">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/wipe_poster.jpg" src="assets/video/wipe.mp4"></video></div><div class="fx-shade fx-shade--top"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style=""><h2 class="big">仿真里学会了，真机就会走吗？</h2><p class="sub">把仿真里练好的网络直接搬到真机上，叫 <b>Sim2Real</b>。真机上不再训练，一次都没练过就得会走，这叫零样本迁移。</p></header>
+  <p class="tag">真机与仿真对照</p></section>
+
+<section class="slide slide--fx" id="slide-34" data-chapter="5" data-title="一上真机，问题就来了">
+  <div class="halves">
+    <figure class="pane"><video class="" style="object-position:50% 100%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/fail_side_poster.jpg" src="assets/video/fail_side.mp4"></video><figcaption><b>走偏了</b>从侧面踩空</figcaption></figure>
+    <figure class="pane"><video class="" style="object-position:50% 100%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/fail_toe_poster.jpg" src="assets/video/fail_toe.mp4"></video><figcaption><b>脚抬低了</b>脚尖磕在台阶立面</figcaption></figure>
+  </div><div class="fx-shade fx-shade--top"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">一上真机，问题就来了</h2><p class="sub">真机的地更滑，电机没那么有劲，动作慢半拍，相机也没那么准。每样差一点，加起来就把 4 厘米的余量吃光了。</p></header>
+  <p class="tag">真机实拍</p></section>
+
+<section class="slide slide--fx" id="slide-35" data-chapter="5" data-title="先过硬件这一关">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">先过硬件这一关：相机要稳</h2><p class="sub">策略全靠这一个相机。它歪一点、断一下，后面的算法再好也没用。</p></header>
+  <figure class="shot " style="left:56px;top:190px;width:330px;height:420px"><img src="assets/fig/cam_cable.jpg" alt="真机背后：左边是转接线，右边是带螺丝的接口" style="object-position:50% 62%"><figcaption>真机背后：左边是转接线，右边是带螺丝的接口</figcaption></figure>
+  <div class="ph" style="position:absolute;left:410px;top:190px;width:330px;height:200px"><em>待补视频</em><b>头部关节晃动</b>用手轻推头部，画面里的台阶跟着动</div>
+  <div class="box" style="left:410px;top:404px;width:330px"><ul class="pts"><li><b>自己打印支架</b>把相机往下转到 65°，装配角度在 SolidWorks 里量出来，再写进仿真。</li></ul></div>
+  <div class="box" style="left:764px;top:176px;width:380px"><ul class="pts"><li><b>头是个活动关节</b>G1 的头能转。走一段路，或者碰一下，角度就变了，相机跟着歪。每次上机前都要检查，角度也必须放进随机化里。</li><li><b>相机线特别容易坏</b>线从头部一直连到背后，走路时来回扯，插头很快就松。先接一根转接线，坏了只换这一截；另一头用带固定螺丝的接口锁死。</li><li><b>深度图很吃带宽</b>接口一松，USB 3.0 就掉成 2.0，画面断断续续。策略看到的是半秒前的台阶，一脚就踩空。</li></ul></div>
+  <p class="src">1 月 23 日、3 月 6 日的调试记录</p><p class="tag">真机照片</p></section>
+
+<section class="slide slide--fx" id="slide-36" data-chapter="5" data-title="相机的内参和外参">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">相机的内参和外参，差一点都不行</h2></header>
+  <svg class="dg" style="left:56px;top:158px;width:560px;height:340px" viewBox="0 0 560 340" role="img" aria-label="相机低头角差 1 度，台阶边沿的位置就差 2.5 厘米"><defs><marker id="ar8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><path d="M20,300 H250 V262 H350 V224 H450 V186 H540" fill="none" stroke="#e8e2d6" stroke-width="4"/><rect x="96" y="30" width="34" height="20" rx="4" transform="rotate(48 113 40)" style="fill:#ff6a3d;stroke:none"/><path d="M113,40 V300" stroke="rgba(243,238,228,.35)" stroke-dasharray="4 6"/><path d="M113,40 L250,262" stroke="#8fe0b8" stroke-width="2.4"/><path d="M113,40 L276,262" stroke="#ff5a45" stroke-width="2.4" stroke-dasharray="7 6"/><circle cx="250" cy="262" r="6" fill="#8fe0b8"/><circle cx="276" cy="262" r="6" fill="#ff5a45"/><text class="s" x="34" y="176" text-anchor="start">高 1.2 米</text><text class="s" x="150" y="322" text-anchor="start">往前 0.5 米</text><text class="h" style="fill:#ff5a45" x="268" y="246" text-anchor="start">差 2.5 厘米</text><text class="s o" x="150" y="32" text-anchor="start">低头角差 1°</text></svg>
+  <div class="box" style="left:644px;top:142px;width:500px"><table class="tb tb--s"><thead><tr><th></th><th>是什么</th><th>错了会怎样</th></tr></thead><tbody><tr class=""><td>内参</td><td>镜头本身的参数：焦距、画面中心、视野有多宽</td><td>台阶看起来变宽或者变窄，距离整体放大缩小</td></tr><tr class=""><td>外参</td><td>相机装在身体的哪个位置、朝哪个角度</td><td>台阶整体往前或往后挪，每一步都踩偏</td></tr></tbody></table></div>
+  <div class="box" style="left:644px;top:296px;width:500px"><ul class="pts"><li><b>怎么量外参</b>让真机和仿真摆同一个手的姿势，把两边深度图里的手叠在一起，对不齐就转角度，直到重合。</li><li><b>装完还会变</b>头一动，外参就变了。所以量准只是第一步，还要让策略见过各种歪法。</li></ul></div>
+  <div class="box" style="left:56px;top:528px;width:1088px"><p class="eqn">偏差 ≈ ( <i>h</i>² + <i>d</i>² ) ÷ <i>h</i> × 角度误差 = ( 1.2² + 0.5² ) ÷ 1.2 × 1° ≈ 2.5 厘米<small>脚前半米的台阶边沿，角度只差 1°，位置就差 2.5 厘米。前后总共 4 厘米的余量，一下用掉一大半。</small></p></div>
+  <p class="src">相机高度按 G1 模型的头部相机位置取 1.2 米；偏差为几何估算；标定方法见 3 月 13 日记录</p><p class="tag">结构示意</p></section>
+
+<section class="slide slide--fx" id="slide-37" data-chapter="5" data-title="域随机化：让仿真覆盖真机">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">域随机化：让仿真的范围盖住真机</h2></header>
+  <svg class="dg" style="left:56px;top:158px;width:520px;height:352px" viewBox="0 0 520 352" role="img" aria-label="仿真随机的范围要盖住真机可能遇到的情况"><defs><marker id="ar9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg9" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="big" x="0" y="0" width="520" height="352" rx="6"/><ellipse cx="262" cy="180" rx="222" ry="142" fill="rgba(143,224,184,.10)" stroke="#8fe0b8" stroke-width="2"/><circle cx="274" cy="280" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="147" cy="257" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="223" cy="155" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="459" cy="190" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="256" cy="246" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="410" cy="177" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="339" cy="100" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="208" cy="140" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="129" cy="85" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="78" cy="163" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="236" cy="150" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="271" cy="76" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="250" cy="203" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="361" cy="110" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="223" cy="55" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="216" cy="53" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="109" cy="255" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="66" cy="225" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="311" cy="151" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="328" cy="228" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="401" cy="161" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="179" cy="127" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="128" cy="176" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="164" cy="264" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="85" cy="115" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="176" cy="61" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="395" cy="74" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="221" cy="132" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="398" cy="77" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="397" cy="122" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="240" cy="119" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="342" cy="90" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="250" cy="213" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="393" cy="73" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="426" cy="244" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="191" cy="208" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="210" cy="295" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="294" cy="160" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="228" cy="161" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="238" cy="103" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="419" cy="88" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="46" cy="175" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="240" cy="215" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="231" cy="166" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="307" cy="262" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="196" cy="146" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="456" cy="213" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="179" cy="303" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="368" cy="129" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="111" cy="204" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="159" cy="98" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="104" cy="141" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="405" cy="145" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="96" cy="228" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="271" cy="254" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="416" cy="166" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="240" cy="176" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="120" cy="233" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="430" cy="193" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="226" cy="155" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="159" cy="113" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="207" cy="107" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="212" cy="67" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="315" cy="185" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="167" cy="61" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="261" cy="272" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="160" cy="138" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="183" cy="237" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="149" cy="257" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="221" cy="259" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="267" cy="158" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="94" cy="131" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="224" cy="240" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="297" cy="117" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="317" cy="263" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="240" cy="139" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="207" cy="251" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="334" cy="102" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="317" cy="136" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="172" cy="274" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="371" cy="120" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="274" cy="227" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="169" cy="169" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="331" cy="63" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="308" cy="246" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="323" cy="78" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="306" cy="105" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="342" cy="233" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="293" cy="112" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="183" cy="252" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="141" cy="222" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="337" cy="154" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="472" cy="184" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="418" cy="87" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="69" cy="233" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="353" cy="152" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="256" cy="56" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="181" cy="96" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="231" cy="257" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="270" cy="215" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="164" cy="141" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="279" cy="153" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="410" cy="116" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="444" cy="121" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="395" cy="119" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="448" cy="190" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="318" cy="246" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="181" cy="96" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="83" cy="248" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="166" cy="129" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="259" cy="306" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="73" cy="197" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="205" cy="228" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="71" cy="153" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="353" cy="287" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="433" cy="122" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="270" cy="169" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="123" cy="89" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="369" cy="202" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="244" cy="278" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="131" cy="224" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="264" cy="174" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="334" cy="196" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="302" cy="205" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="459" cy="160" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="393" cy="230" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="213" cy="250" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="159" cy="268" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="151" cy="138" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="307" cy="253" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="377" cy="251" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="234" cy="98" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="342" cy="208" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="145" cy="256" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="289" cy="98" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="316" cy="78" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="142" cy="215" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="81" cy="183" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="104" cy="234" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="158" cy="196" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="86" cy="155" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="389" cy="219" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="81" cy="237" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="384" cy="148" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="416" cy="108" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="251" cy="272" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="401" cy="266" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="155" cy="71" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="309" cy="73" r="2.6" fill="rgba(143,224,184,.55)"/><circle cx="245" cy="78" r="2.6" fill="rgba(143,224,184,.55)"/><ellipse cx="180" cy="238" rx="40" ry="24" fill="none" stroke="rgba(243,238,228,.8)" stroke-width="1.8" stroke-dasharray="5 5"/><path d="M311,128 H325 M318,121 V135" stroke="#ff6a3d" stroke-width="4"/><path d="M345,158 H359 M352,151 V165" stroke="#ff6a3d" stroke-width="4"/><path d="M285,172 H299 M292,165 V179" stroke="#ff6a3d" stroke-width="4"/><path d="M331,208 H345 M338,201 V215" stroke="#ff6a3d" stroke-width="4"/><path d="M377,122 H391 M384,115 V129" stroke="#ff6a3d" stroke-width="4"/><text class="s" x="20" y="30" text-anchor="start">所有可能的世界</text><text class="s gr" x="262" y="62" text-anchor="middle">仿真随机出来的范围</text><text class="s" x="180" y="284" text-anchor="middle">不随机：只练一种世界</text><text class="s o" x="400" y="190" text-anchor="start">真机可能遇到的</text></svg>
+  <div class="box" style="left:612px;top:142px;width:532px"><ul class="pts"><li><b>“域”就是一整套条件</b>摩擦多大、电机多有劲、相机歪几度、画面晚多久，合在一起叫一个域。真机今天和明天都不是同一个域。</li><li><b>目标是覆盖，不是越乱越好</b>真机的参数量不准，但能估出一个范围。让仿真的范围把它包住，真机就只是其中一种，策略见过。</li><li><b>太窄和太宽都会输</b>太窄，真机落在外面，一上去就倒。太宽，它要应付根本不会出现的情况，学得又慢又保守，步子缩成一团。</li><li><b>从哪来</b>2017 年 OpenAI 等用它做机器人抓取，仿真里随机换颜色和光照。2019 年 OpenAI 的机械手靠它单手拧魔方。</li></ul></div>
+  <div class="box" style="left:56px;top:526px;width:1088px"><p class="note" style="position:static"><b>所以功夫花在两件事上：</b>真机会在哪些地方变，每一样变多大。</p></div>
+  <p class="src">arXiv 1703.06907、1910.07113</p><p class="tag">结构示意</p></section>
+
+<section class="slide slide--fx" id="slide-38" data-chapter="5" data-title="我们现在用的全部随机化参数">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">我们现在随机化了哪些，每样变多大</h2></header>
+  <div class="box" style="left:56px;top:138px;width:500px"><table class="tb tb--y"><thead><tr><th>随机什么</th><th>范围</th><th>真机为什么会变</th></tr></thead><tbody><tr class="grp"><td colspan="3">身体</td></tr><tr class=""><td>躯干重心</td><td>前后 ±2.5，左右、上下 ±5 厘米</td><td>电池、外壳、背的东西</td></tr><tr class=""><td>骨盆和各连杆重心</td><td><span class="n">±3 厘米，±1 厘米</span></td><td>图纸和实物有差</td></tr><tr class=""><td>各连杆重量</td><td><span class="n">0.85 到 1.15 倍</span></td><td>线缆、手、支架</td></tr><tr class=""><td>关节零位</td><td><span class="n">±0.01 弧度</span></td><td>每次开机校准都有差</td></tr><tr class="grp"><td colspan="3">电机</td></tr><tr class=""><td>弹簧硬度 k<sub>p</sub></td><td><span class="n">0.65 到 1.25 倍</span></td><td>电机发热后变软</td></tr><tr class=""><td>阻尼 k<sub>d</sub></td><td><span class="n">0.7 到 1.4 倍</span></td><td>摩擦、润滑</td></tr><tr class=""><td>出力</td><td><span class="n">0.8 到 1.1 倍</span></td><td>电量低、温度高</td></tr><tr class=""><td>转子惯量</td><td><span class="n">0.8 到 1.2 倍</span></td><td>量不准</td></tr><tr class=""><td>动作延迟</td><td><span class="n">0 到 45 毫秒</span></td><td>通信、电机响应</td></tr></tbody></table></div>
+  <div class="box" style="left:584px;top:138px;width:560px"><table class="tb tb--y"><thead><tr><th>随机什么</th><th>范围</th><th>真机为什么会变</th></tr></thead><tbody><tr class="grp"><td colspan="3">地面和外力</td></tr><tr class=""><td>摩擦系数</td><td><span class="n">0.35 到 1.3</span></td><td>瓷砖、地毯、灰</td></tr><tr class=""><td>弹性</td><td><span class="n">0 到 0.15</span></td><td>木板、水泥</td></tr><tr class=""><td>突然被推</td><td>每 3 到 5 秒，±0.3 米/秒</td><td>站立时更勤更猛，±0.6</td></tr><tr class="grp"><td colspan="3">传感器和相机</td></tr><tr class=""><td>惯性测量单元</td><td><span class="n">横滚、俯仰 ±2°</span></td><td>装配误差</td></tr><tr class=""><td>相机位置</td><td>前后左右 ±1，高低 −5 到 +1 厘米</td><td>支架、头部关节</td></tr><tr class=""><td>相机低头角</td><td><span class="n">−5° 到 +6.5°</span></td><td>头会动</td></tr><tr class=""><td>相机横滚、偏航</td><td><span class="n">−9.2° 到 +2°，±2°</span></td><td>头会歪</td></tr><tr class="grp"><td colspan="3">深度图</td></tr><tr class=""><td>画面延迟</td><td><span class="n">30 到 100 毫秒</span></td><td>采集加处理</td></tr><tr class=""><td>距离偏差</td><td>±0.5%，±5 毫米，加 4 到 13 毫米的起伏</td><td>相机标定、温度</td></tr><tr class=""><td>噪点和空洞</td><td>快噪声 1.5 到 3.5 毫米；空洞持续 3 到 8 帧</td><td>反光、黑色台阶、玻璃</td></tr></tbody></table></div>
+  <p class="src">现用训练配置（12 月版）；每次摔倒重来时重新抽一遍，推搡和深度噪声在走路过程中一直变</p></section>
+
+<section class="slide slide--fx" id="slide-39" data-chapter="5" data-title="每一样该变多大">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">每一样该变多大？拿一个走得好的来试</h2><p class="sub">挑一个真机上已经证明能走的策略，放回仿真里，一次只打开一组随机化。如果连它都走不好了，说明这一组开得太宽，真机根本没这么糟。</p></header>
+  <svg class="dg" style="left:56px;top:196px;width:540px;height:320px" viewBox="0 0 540 320" role="img" aria-label="逐组打开随机化后的上下楼成功率"><defs><marker id="ar10" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro10" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg10" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><text class="h" x="0" y="52" text-anchor="start">不加随机</text><rect x="150" y="34" width="272" height="14" style="fill:#d9a184;stroke:none"/><rect x="150" y="52" width="304" height="14" style="fill:#8fe0b8;stroke:none"/><text class="s" x="430" y="46" text-anchor="start">94</text><text class="s" x="462" y="65" text-anchor="start">98</text><text class="h" x="0" y="98" text-anchor="start">脚踝柔性</text><rect x="150" y="80" width="232" height="14" style="fill:#d9a184;stroke:none"/><rect x="150" y="98" width="312" height="14" style="fill:#8fe0b8;stroke:none"/><text class="s" x="390" y="92" text-anchor="start">89</text><text class="s" x="470" y="111" text-anchor="start">99</text><text class="h" x="0" y="144" text-anchor="start">关节零位</text><rect x="150" y="126" width="256" height="14" style="fill:#d9a184;stroke:none"/><rect x="150" y="144" width="288" height="14" style="fill:#8fe0b8;stroke:none"/><text class="s" x="414" y="138" text-anchor="start">92</text><text class="s" x="446" y="157" text-anchor="start">96</text><text class="h o" x="0" y="190" text-anchor="start">惯性单元 ±4°</text><rect x="150" y="172" width="168" height="14" style="fill:#ff5a45;stroke:none"/><rect x="150" y="190" width="264" height="14" style="fill:#ff8f7d;stroke:none"/><text class="s" x="326" y="184" text-anchor="start">81</text><text class="s" x="422" y="203" text-anchor="start">93</text><text class="h" x="0" y="236" text-anchor="start">摩擦</text><rect x="150" y="218" width="272" height="14" style="fill:#d9a184;stroke:none"/><rect x="150" y="236" width="288" height="14" style="fill:#8fe0b8;stroke:none"/><text class="s" x="430" y="230" text-anchor="start">94</text><text class="s" x="446" y="249" text-anchor="start">96</text><text class="h" x="0" y="282" text-anchor="start">硬度、重量、惯量</text><rect x="150" y="264" width="264" height="14" style="fill:#d9a184;stroke:none"/><rect x="150" y="282" width="272" height="14" style="fill:#8fe0b8;stroke:none"/><text class="s" x="422" y="276" text-anchor="start">93</text><text class="s" x="430" y="295" text-anchor="start">94</text><rect x="150" y="6" width="12" height="12" style="fill:#d9a184;stroke:none"/><text class="s" x="168" y="17" text-anchor="start">上楼成功率 %</text><rect x="290" y="6" width="12" height="12" style="fill:#8fe0b8;stroke:none"/><text class="s" x="308" y="17" text-anchor="start">下楼成功率 %（横轴从 60 开始）</text></svg>
+  <div class="box" style="left:636px;top:186px;width:508px"><ul class="pts"><li><b>量出来的结论</b>惯性测量单元放到 ±4° 时，上楼从 94 掉到 81。真机明明能走，所以是我们开过头了，收回到 ±2°。</li><li><b>全部开宽，会变笨</b>把所有范围一起放宽再长时间训练，高台阶的成功率从 77% 掉到 34%；正常范围能到 75% 到 82%。</li><li><b>分布也要像</b>延迟不是均匀的：60% 的时间在 10 到 30 毫秒，只有 25% 会到 30 到 45 毫秒。照着真机量到的样子来抽。</li></ul></div>
+  <div class="box" style="left:56px;top:532px;width:1088px"><p class="note" style="position:static"><b>顺序：</b>先量真机，定出范围；再用好策略逐组验一遍；最后才放进训练。</p></div>
+  <p class="src">12 月随机化校准试验</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-40" data-chapter="5" data-title="随机化调试：几个想不到的坑">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">随机化调试：几个想不到的坑</h2></header>
+  <div class="box" style="left:56px;top:142px;width:1088px"><table class="tb "><thead><tr><th>发生了什么</th><th>真正的原因</th><th>学到的</th></tr></thead><tbody><tr class=""><td>电机出力随机了好几个月，其实没生效</td><td>只改了外层程序里的限幅，物理引擎没收到。修好以后一试，出力降到 0.6 倍，上楼摔倒从 1.8% 升到 6.5%</td><td><em>每加一项，先把它拧到极端，看结果动不动。</em>不动，就是没接上</td></tr><tr class=""><td>站着老是来回晃，约每秒一次</td><td>真机的脚踝受力会弯。我们把它当成零位偏了，加了 ±0.12 弧度的固定误差，方向就错了。改成一层弹簧，12 次里 11 次站得稳，原来只有 2 次</td><td><em>要随机的是对的东西。</em>物理形式错了，范围再大也盖不住</td></tr><tr class=""><td>担心画面迟到，拼命加延迟</td><td>100 毫秒以内几乎没影响，成功率 98% 到 99%。到 300 毫秒才明显变差，每次走楼梯的绊脚从 0.56 次升到 0.87 次</td><td><em>先量敏感度。</em>不敏感的不用花力气</td></tr><tr class=""><td>相机横滚老是不够</td><td>真机的头总往一边歪，范围却是左右对称给的</td><td><em>范围跟着真机的数据走，</em>可以不对称</td></tr><tr class=""><td>仿真成绩都很好，选不出哪个上真机</td><td>仿真只能淘汰，不能打包票</td><td><em>最后一定在真机上做 A/B 对比，</em>同一段楼梯轮流走</td></tr></tbody></table></div>
+  <p class="src">6 月到 12 月的调试记录；绊脚次数为每回合平均</p></section>
+
+<section class="slide slide--fx" id="slide-41" data-chapter="5" data-title="真机走 40 次，成了 37 次">
+  <div class="grid4 grid4--r"><figure class="cell"><video class="" style="object-position:50% 70%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/real_stones_poster.jpg" src="assets/video/real_stones.mp4"></video><figcaption>梅花桩<b>10/10</b></figcaption></figure><figure class="cell"><video class="" style="object-position:50% 60%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/real_stairs_poster.jpg" src="assets/video/real_stairs.mp4"></video><figcaption>楼梯<b>9/10</b></figcaption></figure><figure class="cell"><video class="" style="object-position:40% 60%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/real_gap_poster.jpg" src="assets/video/real_gap.mp4"></video><figcaption>断桥<b>9/10</b></figcaption></figure><figure class="cell"><video class="" style="object-position:60% 70%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/real_beam_poster.jpg" src="assets/video/real_beam.mp4"></video><figcaption>独木桥<b>9/10</b></figcaption></figure></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="on">真机</span><span class="">场景与应用</span></p><header class="fx-copy fx-copy--side" style="width:460px"><h2 class="big">真机走 40 次，<br>成了 <span class="num hot">37</span> 次</h2></header>
+  <div class="box" style="left:56px;top:236px;width:450px"><table class="tb "><thead><tr><th>地形</th><th>真机上的尺寸</th></tr></thead><tbody><tr class=""><td>楼梯</td><td>高 15 厘米，踏面 25 厘米</td></tr><tr class=""><td>梅花桩</td><td>桩面宽 25，间隔 45 厘米</td></tr><tr class=""><td>断桥</td><td>宽 0.8 米</td></tr><tr class=""><td>独木桥</td><td>宽 10 厘米，长 3 米</td></tr><tr class=""><td>计算</td><td>机器人自带的 Jetson Orin</td></tr><tr class=""><td>真机上再训练</td><td>没有，直接搬过去</td></tr></tbody></table></div>
+  <p class="src">论文真机实验：每种地形 10 次，成功率 92.5%</p><p class="tag">真机实拍</p></section>
+
+<section class="slide slide--fx" id="slide-42" data-chapter="6" data-title="练过的场景：室内">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="on">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">练过的场景：室内楼梯</h2><p class="sub">真机会走进什么样的楼，仿真里就先搭什么样的楼。每一种都有上楼和下楼，台阶从 8 厘米一档一档升到 27 厘米，踏面从 40 厘米收到 30 厘米。</p></header>
+  <div class="gal" style="top:196px;height:412px;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr"><figure><img src='assets/fig/tr_single.jpg' alt='直跑楼梯'><figcaption>直跑楼梯<span>3 到 12 级</span></figcaption></figure><figure><img src='assets/fig/tr_landing.jpg' alt='带休息平台'><figcaption>带休息平台<span>中间一段平地</span></figcaption></figure><figure><img src='assets/fig/tr_L.jpg' alt='L 形转角'><figcaption>L 形转角<span>转 90 度再上</span></figcaption></figure><figure><video class="" style="object-position:50% 50%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_ustair_poster.jpg" src="assets/video/p_ustair.mp4"></video><figcaption>U 形折返<span>转 180 度，住宅楼最常见</span></figcaption></figure><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_curved_poster.jpg" src="assets/video/p_curved.mp4"></video><figcaption>弧形楼梯<span>踏面一头宽一头窄</span></figcaption></figure><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_spiral_poster.jpg" src="assets/video/p_spiral.mp4"></video><figcaption>旋转楼梯<span>左旋和右旋</span></figcaption></figure><figure><img src='assets/fig/tr_winder.jpg' alt='扇形踏步'><figcaption>扇形踏步<span>转角处没有平台</span></figcaption></figure><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_floating_poster.jpg" src="assets/video/p_floating.mp4"></video><figcaption>悬空踏步<span>没有立面，能看穿</span></figcaption></figure><figure><img src='assets/fig/tr_nosing.jpg' alt='带突沿'><figcaption>带突沿<span>踏面往外多出一截</span></figcaption></figure><figure><img src='assets/fig/tr_room.jpg' alt='整套公寓'><figcaption>整套公寓<span>家具、过道、台阶在一起</span></figcaption></figure></div>
+  <p class="src">现用训练地形配置，共约 240 种子地形、10 档难度</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-43" data-chapter="6" data-title="练过的场景：室外和怪地形">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="on">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">练过的场景：室外，还有故意为难它的</h2><p class="sub">室外没有标准尺寸，每一级都可能不一样。材质也会骗相机：深色台阶不反光，玻璃直接看穿。</p></header>
+  <div class="gal" style="top:196px;height:412px;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr"><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_stone_poster.jpg" src="assets/video/p_stone.mp4"></video><figcaption>石头台阶<span>表面不平，边缘不齐</span></figcaption></figure><figure><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/p_trail_poster.jpg" src="assets/video/p_trail.mp4"></video><figcaption>山路<span>每级高矮、宽窄都不同</span></figcaption></figure><figure><img src='assets/fig/tr_landscape.jpg' alt='园林台阶'><figcaption>园林台阶<span>踏面特别深，步子要换</span></figcaption></figure><figure><img src='assets/fig/tr_curb.jpg' alt='路沿'><figcaption>路沿<span>一级，但是高</span></figcaption></figure><figure><img src='assets/fig/tr_rounded.jpg' alt='圆角台阶'><figcaption>圆角台阶<span>边沿磨圆，不好判断</span></figcaption></figure><figure><video class="" style="object-position:50% 70%" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/gw_up_poster.jpg" src="assets/video/gw_up.mp4"></video><figcaption>长城<span>高 12 到 22 厘米混着来</span></figcaption></figure><figure><img src='assets/fig/tr_open_nosing.jpg' alt='看穿加突沿'><figcaption>看穿加突沿<span>两个难点叠在一起</span></figcaption></figure><figure><img src='assets/fig/tr_realstair_up.jpg' alt='真实尺寸复刻'><figcaption>真实尺寸复刻<span>照实测的楼梯一比一搭</span></figcaption></figure><figure><img src='assets/fig/strobe-stone.jpg' alt='梅花桩'><figcaption>梅花桩<span>桩距 5 到 25 厘米变化</span></figcaption></figure><figure><img src='assets/fig/strobe-gap.jpg' alt='断桥'><figcaption>断桥<span>0.2 到 0.8 米</span></figcaption></figure></div>
+  <p class="src">现用训练地形配置与论文训练地形；梅花桩、断桥为真机照片</p><p class="tag">仿真</p></section>
+
+<section class="slide slide--fx" id="slide-44" data-chapter="6" data-title="搬到长城上，连走 300 级">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/gw_up_poster.jpg" src="assets/video/gw_up.mp4"></video></div><div class="fx-shade fx-shade--wall"></div>
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="on">场景与应用</span></p><header class="fx-copy fx-copy--side" style="width:400px"><h2 class="big">搬到长城上，<br>连走 300 级</h2><p class="sub">台阶有高有矮，12 到 22 厘米混着来。<br>练的时候，一段最多才 15 级。</p></header>
+  <figure class="inset inset--l"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/gw_down_poster.jpg" src="assets/video/gw_down.mp4"></video><figcaption>下楼也走完 300 级<span>第 <span class="cnt" data-t="0.57 0.73 0.97 1.13 1.3 1.53 1.7 1.9 2.1 2.33 2.5 2.8 2.93 3.07 3.27 3.5 3.77 3.97 4.1 4.23 4.5 4.77 4.9 5.03 5.37 5.53 5.73 5.93 6.1 6.4 6.57 6.7 6.9 7.07 7.23 7.33 7.47 7.63 7.87 8.1 8.27 8.47 8.63 8.8 9.03 9.2 9.33 9.5 9.73 9.97 10.83 11.13 11.33 11.5 11.77 11.97 12.13 12.37 12.53 12.67 12.97 13.17 13.33 13.5 13.67 13.9 14.07 14.23 14.4 14.57 14.77 14.93 15.13 15.3 15.5 15.73 15.93 16.1 16.3 16.5 16.77 16.9 17.1 17.3 17.6 17.73 17.97 18.2 18.37 18.57 18.77 19.03 19.23 19.37 19.5 19.7 19.9 20.1 20.3 20.5 21.4 21.67 21.83 22.07 22.3 22.53 22.67 22.87 23.03 23.2 23.47 23.7 23.9 24.3 24.5 24.67 24.9 25.17 25.33 25.53 25.73 25.97 26.17 26.37 26.57 26.73 26.83 27.1 27.33 27.57 27.77 27.93 28.1 28.33 28.53 28.73 29.03 29.23 29.5 29.63 29.77 30.07 30.27 30.5 30.67 30.8 30.97 31.2 31.4 31.63 32.53 32.73 32.87 33.03 33.23 33.4 33.6 33.77 33.9 34.13 34.33 34.47 34.7 34.9 35.1 35.3 35.47 35.63 35.8 36 36.3 36.53 36.7 36.9 37.07 37.2 37.37 37.57 37.87 38.07 38.2 38.43 38.63 38.83 38.97 39.17 39.6 39.77 39.9 40.07 40.27 40.47 40.6 40.83 41.03 41.23 41.47 41.6 41.77 42.03 42.87 43.03 43.3 43.43 43.63 43.8 43.93 44.17 44.4 44.6 44.83 45 45.2 45.4 45.6 45.8 45.97 46.2 46.37 46.57 46.77 46.87 47.13 47.33 47.47 47.7 47.93 48.1 48.27 48.5 48.63 48.83 49.07 49.27 49.57 49.77 49.97 50.13 50.27 50.5 50.7 50.9 51.07 51.27 51.43 51.6 51.8 52.07 52.27 52.5 53.3 53.5 53.73 53.9 54.07 54.3 54.47 54.7 54.93 55.07 55.23 55.37 55.5 55.67 55.9 56.07 56.33 56.53 56.67 56.83 57.07 57.27 57.4 57.6 57.77 57.93 58.2 58.47 58.67 58.8 59 59.17 59.4 59.67 59.83 60 60.27 60.47 60.63 60.8 61 61.2 61.43 61.67 61.83 62 62.17 62.4 62.6 62.77" data-h="0.1 0.3 0.4 0.6 0.8 0.9 1.1 1.3 1.5 1.6 1.8 2 2.2 2.3 2.5 2.6 2.8 3 3.2 3.3 3.5 3.6 3.8 3.9 4.1 4.2 4.4 4.6 4.8 4.9 5.1 5.3 5.5 5.7 5.8 6 6.1 6.3 6.5 6.7 6.9 7 7.2 7.4 7.5 7.7 7.9 8 8.2 8.4 8.6 8.8 8.9 9.1 9.3 9.5 9.6 9.8 9.9 10.1 10.2 10.4 10.6 10.7 10.9 11.1 11.2 11.4 11.6 11.7 11.9 12.1 12.3 12.4 12.6 12.8 13 13.1 13.3 13.5 13.6 13.8 14 14.1 14.3 14.5 14.7 14.9 15 15.2 15.4 15.6 15.8 16 16.1 16.3 16.5 16.6 16.8 17 17.1 17.3 17.4 17.6 17.8 17.9 18.1 18.3 18.4 18.5 18.7 18.9 19.1 19.2 19.4 19.6 19.7 19.9 20.1 20.3 20.5 20.7 20.8 21 21.1 21.3 21.5 21.7 21.8 22 22.2 22.3 22.5 22.7 22.9 23 23.2 23.4 23.6 23.8 24 24.1 24.3 24.5 24.7 24.8 25 25.2 25.4 25.5 25.7 25.9 26.1 26.2 26.4 26.6 26.8 26.9 27.1 27.2 27.4 27.5 27.7 27.9 28.1 28.2 28.4 28.6 28.8 28.9 29.1 29.3 29.4 29.6 29.8 29.9 30.1 30.3 30.4 30.6 30.8 30.9 31.1 31.3 31.4 31.6 31.8 32 32.2 32.4 32.5 32.7 32.8 33 33.2 33.3 33.5 33.7 33.8 34 34.2 34.4 34.6 34.7 34.9 35.1 35.3 35.4 35.6 35.8 36 36.2 36.4 36.5 36.7 36.8 37 37.2 37.4 37.6 37.7 37.9 38.1 38.2 38.4 38.6 38.8 39 39.2 39.3 39.5 39.6 39.8 39.9 40.1 40.3 40.5 40.6 40.8 41 41.1 41.3 41.5 41.6 41.8 42 42.2 42.3 42.5 42.7 42.9 43.1 43.2 43.4 43.6 43.7 43.9 44.1 44.3 44.4 44.6 44.8 44.9 45.1 45.3 45.5 45.6 45.8 46 46.1 46.3 46.5 46.7 46.8 47 47.1 47.3 47.5 47.7 47.9 48 48.2 48.3 48.5 48.7 48.9 49.1 49.3 49.4 49.6 49.8 50 50.1 50.3 50.4 50.6 50.7 50.9 51.1 51.2"><b class="cn">97</b></span> 级</span></figcaption></figure>
+  <div class="climb"><p><span class="cnt" data-t="0.6 0.73 0.87 1.03 1.13 1.27 1.4 1.6 1.77 1.87 2.2 2.33 2.47 2.63 2.73 2.9 3.03 3.17 3.3 3.57 3.73 3.87 4.03 4.3 4.53 4.67 4.8 4.97 5.1 5.27 5.4 5.57 5.73 5.9 6.03 6.2 6.33 6.53 6.73 6.9 7.1 7.2 7.33 7.5 7.7 7.87 8.03 8.17 8.4 8.53 9.47 9.6 9.73 9.87 10.03 10.23 10.37 10.53 10.63 10.9 11.07 11.27 11.37 11.5 11.7 12 12.17 12.3 12.43 12.53 12.63 12.77 12.9 13.07 13.23 13.37 13.53 13.73 13.87 14 14.13 14.33 14.53 14.7 14.87 15.07 15.23 15.37 15.67 15.8 15.97 16.13 16.27 16.37 16.57 16.73 16.87 17 17.2 17.4 18.27 18.4 18.57 18.7 18.83 19 19.17 19.33 19.5 19.63 19.77 20 20.13 20.27 20.43 20.57 20.73 20.93 21.17 21.33 21.6 21.77 21.97 22.1 22.3 22.4 22.63 22.73 22.87 23 23.13 23.27 23.43 23.57 23.77 23.9 24.07 24.23 24.37 24.5 24.73 24.9 25.03 25.23 25.37 25.5 25.63 25.83 25.97 26.13 26.97 27.13 27.27 27.4 27.57 27.73 27.93 28.1 28.3 28.47 28.57 28.7 28.83 29 29.2 29.33 29.5 29.63 29.77 29.97 30.1 30.23 30.4 30.57 30.73 30.93 31.1 31.3 31.4 31.57 31.73 31.9 32.03 32.17 32.33 32.43 32.6 32.77 32.87 33 33.13 33.27 33.43 33.53 33.7 33.87 34.03 34.17 34.33 34.43 35.3 35.43 35.63 36 36.17 36.33 36.53 36.77 36.93 37.1 37.33 37.5 37.6 37.77 37.93 38.2 38.4 38.57 38.73 38.9 39.03 39.27 39.43 39.67 39.83 39.93 40.03 40.2 40.33 40.53 40.67 40.8 40.97 41.07 41.2 41.33 41.5 41.63 41.8 41.93 42.03 42.17 42.33 42.53 42.67 42.83 42.97 43.1 43.23 43.4 44.23 44.33 44.5 44.77 44.97 45.1 45.23 45.37 45.63 45.83 45.97 46.13 46.3 46.47 46.63 46.77 46.97 47.1 47.27 47.47 47.6 47.77 47.93 48.1 48.23 48.37 48.5 48.6 48.8 48.97 49.17 49.37 49.5 49.6 49.73 49.9 50.07 50.23 50.37 50.5 50.63 50.8 50.9 51.07 51.23 51.4 51.63 51.77 51.93 52.07" data-h="0.2 0.3 0.5 0.7 0.8 1 1.1 1.3 1.5 1.6 1.8 2 2.1 2.3 2.5 2.7 2.9 3 3.2 3.3 3.5 3.7 3.9 4.1 4.2 4.4 4.6 4.7 4.9 5.1 5.3 5.4 5.6 5.8 6 6.1 6.3 6.4 6.6 6.8 6.9 7.1 7.3 7.5 7.6 7.8 8 8.2 8.3 8.5 8.7 8.9 9.1 9.2 9.4 9.6 9.8 9.9 10.1 10.3 10.4 10.6 10.7 10.9 11.1 11.3 11.4 11.6 11.7 11.9 12 12.2 12.4 12.6 12.8 13 13.2 13.3 13.5 13.7 13.8 14 14.2 14.4 14.5 14.7 14.9 15.1 15.3 15.4 15.6 15.8 15.9 16.1 16.3 16.5 16.6 16.8 17 17.2 17.4 17.5 17.7 17.9 18.1 18.3 18.4 18.6 18.7 18.9 19.1 19.3 19.4 19.6 19.8 20 20.1 20.3 20.4 20.6 20.8 20.9 21.1 21.3 21.4 21.6 21.8 22 22.1 22.3 22.5 22.7 22.8 23 23.2 23.3 23.5 23.7 23.8 24 24.1 24.3 24.4 24.6 24.8 25 25.2 25.3 25.5 25.7 25.9 26 26.2 26.4 26.6 26.8 26.9 27.1 27.3 27.5 27.7 27.8 28 28.2 28.3 28.5 28.7 28.9 29.1 29.2 29.4 29.6 29.7 29.9 30.1 30.2 30.4 30.6 30.8 30.9 31.1 31.3 31.5 31.6 31.8 32 32.2 32.3 32.5 32.7 32.8 33 33.1 33.3 33.4 33.6 33.8 33.9 34.1 34.3 34.5 34.6 34.7 34.9 35.1 35.3 35.5 35.6 35.8 36 36.2 36.4 36.5 36.7 36.9 37.1 37.2 37.4 37.6 37.8 37.9 38.1 38.3 38.5 38.6 38.8 39 39.1 39.3 39.5 39.6 39.8 40 40.2 40.3 40.5 40.7 40.8 41 41.2 41.3 41.5 41.6 41.8 41.9 42.1 42.3 42.4 42.6 42.8 43 43.2 43.4 43.5 43.7 43.8 44 44.2 44.3 44.6 44.8 44.9 45.1 45.3 45.4 45.6 45.7 45.9 46.1 46.3 46.4 46.6 46.8 47 47.2 47.3 47.5 47.6 47.8 47.9 48.1 48.2 48.4 48.6 48.8 48.9 49.1 49.2 49.4 49.6 49.8 49.9 50.1 50.3 50.4 50.6 50.8 50.9 51.1 51.2"><b class="cn">112</b><small>/ 300 级</small></span></p><p class="climb-h">已爬高 <b class="ch">19</b> 米</p></div>
+  <p class="src">论文之后的新版本；台阶尺寸按公开资料估的</p><p class="tag">仿真渲染，4倍速</p></section>
+
+<section class="slide slide--fx" id="slide-45" data-chapter="6" data-title="和导航接起来">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="on">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">和导航接起来：一条速度指令就够了</h2><p class="sub">WM-LOCO 对外就像一个会走楼梯的底盘。导航说往前 0.5 米每秒，它自己决定每一步踩在哪。</p></header>
+  <svg class="dg" style="left:56px;top:190px;width:1088px;height:250px" viewBox="0 0 1088 250" role="img" aria-label="导航和 WM-LOCO 的接口"><defs><marker id="ar11" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b2a6"/></marker><marker id="aro11" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker><marker id="arg11" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe0b8"/></marker></defs><rect class="" x="0" y="30" width="170" height="70" rx="5"/><text class="h" x="85.0" y="62.0" text-anchor="middle">任务</text><text class="s" x="85.0" y="82.0" text-anchor="middle">“去二楼拿东西”</text><rect class="" x="230" y="30" width="190" height="70" rx="5"/><text class="h" x="325.0" y="62.0" text-anchor="middle">导航</text><text class="s" x="325.0" y="82.0" text-anchor="middle">地图、定位、路线</text><rect class="w" x="520" y="30" width="190" height="70" rx="5"/><text class="h" x="615.0" y="62.0" text-anchor="middle">WM-LOCO</text><text class="s" x="615.0" y="82.0" text-anchor="middle">走路、上下楼</text><rect class="a" x="810" y="30" width="170" height="70" rx="5"/><text class="h" x="895.0" y="62.0" text-anchor="middle">机器人</text><text class="s" x="895.0" y="82.0" text-anchor="middle">29 个关节</text><rect class="" x="230" y="172" width="190" height="62" rx="5"/><text class="h" x="325.0" y="200.0" text-anchor="middle">遥控器</text><text class="s" x="325.0" y="220.0" text-anchor="middle">人随时能接管</text><path class="l " style="marker-end:url(#ar11)" d="M172,65 H227"/><path class="l lo flow" style="marker-end:url(#aro11)" d="M422,56 H517"/><path class="l lo" style="marker-end:url(#aro11)" d="M712,65 H807"/><path class="l dash flow" style="marker-end:url(#ar11)" d="M615,102 V140 H325 V104"/><path class="l " style="marker-end:url(#ar11)" d="M422,203 H615 V104"/><text class="s o" x="469" y="46" text-anchor="middle">速度指令</text><text class="s" x="469" y="134" text-anchor="middle">现在的状态</text><text class="s" x="520" y="196" text-anchor="middle">一推摇杆，马上切给人</text><text class="s" x="810" y="140" text-anchor="start">导航不用懂楼梯，</text><text class="s" x="810" y="162" text-anchor="start">只管说往哪走、走多快；</text><text class="s" x="810" y="184" text-anchor="start">怎么迈腿，WM-LOCO 自己看着办。</text></svg>
+  <div class="crd" style="top:450px;grid-template-columns:repeat(3,1fr)"><div style=""><b>接口</b>导航发速度，前后、左右、转弯三个数，每秒至少 10 次；要上楼前发一个“楼梯模式”；WM-LOCO 回报自己的状态。</div><div style=""><b>楼梯上的规矩</b>只许往前，速度 0.35 到 0.6 米每秒，转弯放到很慢。对准了再上，不在台阶上急转。</div><div style=""><b>安全</b>半秒收不到新指令就停下。人一碰摇杆，控制权立刻回到人手里，导航要重新打开才能再接管。</div></div>
+  <p class="src">与导航对接的接口说明</p><p class="tag">结构示意</p></section>
+
+<section class="slide slide--fx" id="slide-46" data-chapter="6" data-title="样板间里的长程移动操作">
+  <p class="mapnav" aria-hidden="true"><span class="">并行仿真</span><span class="">视觉</span><span class="">奖励</span><span class="">世界模型</span><span class="">真机</span><span class="on">场景与应用</span></p><header class="fx-copy fx-copy--d" style="max-width:1088px"><h2 class="big">在样板间里，把活从楼下干到楼上</h2><p class="sub">走路、上台阶、停准、动手，连成一条线。楼梯不再把屋子切成两半。</p></header>
+  <figure class="shot " style="left:56px;top:186px;width:352px;height:208px"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/sr_up_poster.jpg" src="assets/video/sr_up.mp4"></video><figcaption>上台阶</figcaption></figure>
+  <figure class="shot " style="left:424px;top:186px;width:352px;height:208px"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/sr_down_poster.jpg" src="assets/video/sr_down.mp4"></video><figcaption>下台阶</figcaption></figure>
+  <figure class="shot " style="left:792px;top:186px;width:352px;height:208px"><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/sr_stairs_poster.jpg" src="assets/video/sr_stairs.mp4"></video><figcaption>样板间里试走</figcaption></figure>
+  <div class="ph" style="position:absolute;left:56px;top:410px;width:536px;height:196px"><em>待补视频</em><b>一镜到底：从楼下拿，送到楼上</b>拿起东西 → 走到台阶前 → 上去 → 停准 → 放下</div>
+  <div class="ph" style="position:absolute;left:608px;top:410px;width:536px;height:196px"><em>待补视频</em><b>机器人视角：同一段路的深度图</b>和左边同一条，时间对上</div>
+  <p class="tag">真机实拍</p></section>
+
+<section class="slide slide--fx" id="slide-47" data-chapter="6" data-title="谢谢，欢迎提问">
+  <div class="fx "><video class="" data-autoplay="loop" muted loop playsinline preload="metadata" poster="assets/video/r_bye_poster.jpg" src="assets/video/r_bye.mp4"></video></div><div class="fx-shade fx-shade--right"></div>
+  <div class="fx-copy fx-copy--bye"><h2 class="thanks">谢谢，<br>欢迎提问</h2><p class="sub">论文　WM-LOCO<br><b>arxiv.org/abs/2609.02542</b></p></div></section>
       </div>
     </div>
   </main>
-
   <footer class="bottombar">
-    <p class="foot-context">
-      <span class="foot-dot" aria-hidden="true"></span>
-      <span id="foot-chapter">Opening</span>
-      <span class="foot-slash" aria-hidden="true">/</span>
-      <span id="foot-title" class="foot-title">Demo</span>
-    </p>
-    <p class="foot-hint" aria-hidden="true">← → page <span>·</span> Space play/pause <span>·</span> M contents <span>·</span> F full screen <span>·</span> H hide bars</p>
+    <p class="foot-context"><span class="foot-dot" aria-hidden="true"></span><span id="foot-chapter">开场</span><span class="foot-slash" aria-hidden="true">/</span><span id="foot-title" class="foot-title"></span></p>
+    <p class="foot-hint" aria-hidden="true">← → 翻页 <span>·</span> 空格 播放/暂停 <span>·</span> M 目录 <span>·</span> F 全屏 <span>·</span> H 隐藏边栏</p>
     <div class="foot-controls">
-      <button class="nav-button" type="button" id="prev-button" aria-label="Previous slide"><span aria-hidden="true">←</span></button>
-      <p class="page-counter" aria-live="polite"><span id="page-current">01</span><span class="counter-slash">/</span><span id="page-total">20</span></p>
-      <button class="nav-button" type="button" id="next-button" aria-label="Next slide"><span aria-hidden="true">→</span></button>
+      <button class="nav-button" type="button" id="prev-button" aria-label="上一页"><span aria-hidden="true">←</span></button>
+      <p class="page-counter" aria-live="polite"><span id="page-current">01</span><span class="counter-slash">/</span><span id="page-total">47</span></p>
+      <button class="nav-button" type="button" id="next-button" aria-label="下一页"><span aria-hidden="true">→</span></button>
     </div>
   </footer>
 </div>
-
 <div class="handoff-note" role="status">
-  <p class="eyebrow"><span class="signal-dot"></span>Presenting</p>
-  <h2>The slides are now in their own window: “WM-LOCO · Slides”.</h2>
-  <p>In that window press S: your notes float beside the slides, on top of everything, and are never part of a window share. Then in Feishu choose 共享 → 窗口 → “WM-LOCO · Slides”. This tab can stay in the background.</p>
-  <p class="zh">幻灯片已在单独窗口打开（标题 “WM-LOCO · Slides”）。在那个窗口里按 S，讲稿会浮在幻灯片旁边、始终置顶，而且不会被窗口共享带出去。然后在飞书里选 共享 → 窗口 → “WM-LOCO · Slides”。本页留在后台即可。</p>
-  <button type="button" id="handoff-back">Back to this window</button>
+  <h2>幻灯片已经在单独的窗口里打开</h2>
+  <p>窗口标题是“走好楼梯 · 幻灯片”。在那个窗口里按 S，讲稿会浮在旁边，始终置顶，共享窗口时观众看不到。飞书里选：共享 → 窗口 → “走好楼梯 · 幻灯片”。本页留在后台就行。</p>
+  <button type="button" id="handoff-back">回到本窗口</button>
 </div>
-
 <dialog class="toc-dialog" id="toc-dialog" aria-labelledby="toc-dialog-title">
   <div class="dialog-head">
-    <div><p class="eyebrow">Contents<span class="slash">/</span>19 slides</p><h2 id="toc-dialog-title">Contents</h2></div>
-    <button class="close-button" type="button" id="toc-close" aria-label="Close contents">Close <span aria-hidden="true">×</span></button>
+    <div><h2 id="toc-dialog-title">目录</h2></div>
+    <button class="close-button" type="button" id="toc-close" aria-label="关闭目录">关闭 <span aria-hidden="true">×</span></button>
   </div>
-  <nav class="dialog-nav" id="dialog-nav" aria-label="All slides"></nav>
+  <nav class="dialog-nav" id="dialog-nav" aria-label="全部页面"></nav>
   <div class="dialog-foot">
-    <p>19 slides · 5 chapters · ~45 min with Q&amp;A</p>
-    <div class="dialog-foot-actions">
-      <button class="notes-open" type="button" id="notes-open" hidden>Present with notes</button>
-      <button class="print-button" type="button" id="print-button">Print / save PDF</button>
-    </div>
+    <p>47 页，约 60 分钟</p>
+    <div class="dialog-foot-actions"><button class="notes-open" type="button" id="notes-open" hidden>带讲稿演讲</button><button class="print-button" type="button" id="print-button">打印 / 存 PDF</button></div>
   </div>
 </dialog>
-
-<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
-  <button class="close-button lightbox-close" type="button" id="lightbox-close">Close <span aria-hidden="true">×</span></button>
+<dialog class="lightbox" id="lightbox" aria-label="大图">
+  <button class="close-button lightbox-close" type="button" id="lightbox-close" aria-label="关闭">关闭 ×</button>
   <figure class="lightbox-figure"><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure>
 </dialog>
 </body>

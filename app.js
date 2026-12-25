@@ -15,12 +15,13 @@
   const nextButton = $("next-button");
 
   const chapters = {
-    "0": { index: "Opening", name: "D-Robotics Frontier #02", short: "Opening" },
-    "1": { index: "01", name: "Results first", short: "01 Results" },
-    "2": { index: "02", name: "The problem", short: "02 Problem" },
-    "3": { index: "03", name: "Method", short: "03 Method" },
-    "4": { index: "04", name: "Evidence", short: "04 Evidence" },
-    "5": { index: "05", name: "Wrap-up", short: "05 Wrap-up" }
+    "0": { index: "开场", name: "", short: "开场" },
+    "1": { index: "并行仿真", name: "", short: "并行仿真" },
+    "2": { index: "视觉", name: "", short: "视觉" },
+    "3": { index: "奖励", name: "", short: "奖励" },
+    "4": { index: "世界模型", name: "", short: "世界模型" },
+    "5": { index: "真机", name: "", short: "真机" },
+    "6": { index: "场景与应用", name: "", short: "场景与应用" }
   };
 
   let current = 0;
@@ -68,6 +69,7 @@
       }
     });
   }
+  function preload(i) { [i, i + 1].forEach((k) => { if (slides[k]) slides[k].querySelectorAll("video").forEach((v) => { if (v.preload !== "auto") v.preload = "auto"; }); }); }
   function pauseMedia(i) { slideVideos(i).forEach((v) => { if (!v.paused) v.pause(); }); }
 
   function togglePrimaryVideo() {
@@ -93,8 +95,9 @@
 
   /* ---------------------------------------------------------------- motion (see "Motion system" in styles.css) */
   const MOTION_OK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const CASCADE = ".pill, .data-table tr, .num-list > li, .dot-list > li, .rssm-row, .zero, .qr, .vcap";
+  const CASCADE = ".gal figure, .crd > div, .tl > div, .pts li, .tb tr, .shot, .ph, .cell, .pane, .col, .step, .strobe figure, .duo figure, .stat, .score li, .knob, .todo li, .glabel, .lane, .pill, .data-table tr, .num-list > li, .dot-list > li, .rssm-row, .zero, .qr, .vcap";
   const UNIT = [
+    ".mapnav", ".sub", ".eqn", ".note", ".dg", ".climb", ".cv-kick", ".cv-sub", ".cv-who", ".legend", ".again", ".again-t", ".inset", ".pass", ".axis1", ".nextup", ".src", ".tag", ".scene", ".band",
     ".eyebrow", "h1", "h2", ".lede", ".cover-kicker", ".cover-q", ".cover-rule", ".cover-who", ".cover-with", ".cover-foot",
     ".about-copy > p", ".about-visual", ".frontier .more", ".session-band",
     ".vtile", ".zoomable", ".fig figcaption", ".f3-legend", ".wm-scale",
@@ -102,16 +105,19 @@
     ".chart-card", ".paper-link", ".thanks-word", ".thanks-qa", ".thanks-bottom", ".play-overlay .pg", ".play-overlay .pt",
     CASCADE
   ].join(",");
-  const BACKDROP = ".cover-photo, .thanks-glow, .fullbleed video, .brand-mark";
-  const HEAD = ".cover-kicker, .cover-title, .cover-q, .cover-rule, .cover-who, .cover-with";
+  const BACKDROP = ".fx video, .fx img, .cover-photo, .thanks-glow, .fullbleed video, .brand-mark";
+  const HEAD = ".mapnav, .fx-copy .sub, .cv-kick, .cv-title, .cv-sub, .cv-who, .cover-kicker, .cover-title, .cover-q, .cover-rule, .cover-who, .cover-with";
   const DUR = { rise: 600, title: 720, slide: 540, fade: 500, lift: 580, mask: 800, punch: 620, draw: 650, pop: 620, kenburns: 1800 };
-  const COUNTERS = ".stat-num, .zero .v, h2 .hl";
+  const COUNTERS = ".num";
   let counterTimers = [];
 
   function kindOf(el) {
     if (el.matches("h1, h2, .thanks-word")) return "title";
     if (el.matches(".cover-rule")) return "draw";
     if (el.matches(".play-overlay .pg")) return "pop";
+    if (el.matches(".gal figure, .shot, .ph, .tb tr, .dg, .eqn, .note, .cell, .pane, .col, .scene, .band, .again, .src, .tag, .mapnav, .again-t, .axis1, .pass, .glabel")) return "fade";
+    if (el.matches(".pts li, .score li, .todo li, .lane")) return "slide";
+    if (el.matches(".crd > div, .tl > div, .step, .stat, .knob, .strobe figure, .duo figure, .inset, .climb")) return "lift";
     if (el.matches(".vtile, .zoomable, .about-visual")) return "mask";
     if (el.matches("[data-punch]")) return "punch";
     if (el.matches(".eyebrow, tr, .rssm-row, .num-list > li, .dot-list > li")) return "slide";
@@ -148,7 +154,7 @@
     const delayOf = (el) => { const u = el.closest("[data-dk]"); return u ? parseFloat(u.style.getPropertyValue("--dk-delay")) || 0 : 0; };
     slide.querySelectorAll(COUNTERS).forEach((el) => {
       const m = el.textContent.trim().match(/^(\D*?)(\d+(?:\.\d+)?)(.*)$/);
-      if (!m || Number(m[2]) === 0 || /[<>≥≤]/.test(m[1])) return;   // thresholds are not measurements: no count-up
+      if (!m || Number(m[2]) === 0 || el.closest(".cell") || /[<>≥≤]/.test(m[1])) return;   // thresholds are not measurements: no count-up
       el.dataset.final = el.textContent;
       el.dataset.countDelay = String(delayOf(el) + 120);
     });
@@ -217,7 +223,7 @@
     $("top-progress-fill").style.transform = `scaleX(${(current + 1) / total})`;
     prevButton.disabled = current === 0;
     nextButton.disabled = current === total - 1;
-    document.title = (!SLIDES_WINDOW && document.documentElement.classList.contains("is-handed-off")) ? "WM-LOCO · background tab (do not share)" : "WM-LOCO · Slides";
+    document.title = (!SLIDES_WINDOW && document.documentElement.classList.contains("is-handed-off")) ? "后台页，不要共享" : "走好楼梯 · 幻灯片";
     dialogNav.querySelectorAll(".dialog-link").forEach((a) => {
       const on = Number(a.dataset.goto) - 1 === current;
       a.classList.toggle("is-current", on);
@@ -244,6 +250,7 @@
     updateChrome();
     if (push) history.replaceState(null, "", `#slide-${pad(current + 1)}`);
     if (target !== previous) enter(target, target !== previous - 1);
+    runKnobs(slides[current]); preload(current);
     if (isStage) activateMedia(current);
     else if (scroll) slides[current].closest(".slide-shell").scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -259,7 +266,7 @@
       const sec = document.createElement("section");
       sec.className = "dialog-group";
       const h = document.createElement("h3");
-      h.textContent = key === "0" ? "Opening" : `${chapters[key].index} ${chapters[key].name}`;
+      h.textContent = chapters[key].short;
       sec.appendChild(h);
       group.forEach((s) => {
         const i = slides.indexOf(s);
@@ -314,7 +321,7 @@
     const on = Boolean(document.fullscreenElement);
     document.documentElement.classList.toggle("is-fullscreen", on);
     $("fullscreen-button").setAttribute("aria-pressed", String(on));
-    $("fullscreen-label").textContent = on ? "Exit" : "Full screen";
+    $("fullscreen-label").textContent = on ? "退出" : "全屏";
     requestAnimationFrame(fit);
   });
 
@@ -325,14 +332,12 @@
     const svg = card.querySelector("svg");
     const tip = card.querySelector(".chart-tip");
     const table = card.querySelector(".chart-table");
-    const cats = ["Stairs", "Gaps", "Stepping stones", "Balance beam"];
+    const cats = ["楼梯", "断桥", "梅花桩", "独木桥"];
     const series = [
-      { name: "PPO", color: "var(--s-ppo)", v: [89.9, 0.0, 0.0, 0.0] },
-      { name: "GLAD", color: "var(--s-glad)", v: [81.4, 91.9, 49.4, 63.2] },
-      { name: "CReF", color: "var(--s-cref)", v: [83.7, 57.3, 92.3, 77.0] },
-      { name: "WM-LOCO", color: "var(--s-wm)", v: [94.0, 96.0, 96.9, 92.1] }
+      { name: "只用 PPO", color: "#8d857a", v: [89.9, 0.0, 0.0, 0.0] },
+      { name: "加上世界模型", color: "var(--s-wm)", v: [94.0, 96.0, 96.9, 92.1] }
     ];
-    const W = 640, H = 380, L = 40, R = 6, T = 22, B = 34;
+    const W = 720, H = 470, L = 48, R = 6, T = 40, B = 46;
     const ph = H - T - B, pw = W - L - R;
     const y = (val) => T + ph * (1 - val / 100);
     const NS = "http://www.w3.org/2000/svg";
@@ -347,12 +352,12 @@
       el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? "base" : "grid" });
       el("text", { x: L - 8, y: y(t) + 3.5, "text-anchor": "end", class: "axis" }, t);
     });
-    el("text", { x: L - 8, y: T - 10, "text-anchor": "end", class: "axis" }, "%");
-    const gw = pw / cats.length, bw = 26, gap = 3;
+    el("text", { x: L - 8, y: T - 10, "text-anchor": "end", class: "axis" }, "");
+    const gw = pw / cats.length, bw = 58, gap = 8;
     const inner = series.length * bw + (series.length - 1) * gap;
     cats.forEach((c, ci) => {
       const gx = L + ci * gw + (gw - inner) / 2;
-      el("text", { x: L + ci * gw + gw / 2, y: H - 10, "text-anchor": "middle", class: "cat" }, c);
+      el("text", { x: L + ci * gw + gw / 2, y: H - 12, "text-anchor": "middle", class: "cat" }, c);
       series.forEach((s, si) => {
         const val = s.v[ci];
         const x = gx + si * (bw + gap);
@@ -369,7 +374,7 @@
           bar = el("rect", { x, y: y(0) - 1.5, width: bw, height: 1.5, fill: s.color, class: "bar" });
         }
         bar.dataset.k = String(ci * series.length + si);
-        const lab = el("text", { x: x + bw / 2, y: top - 5, "text-anchor": "middle", class: "val" }, val.toFixed(1));
+        const lab = el("text", { x: x + bw / 2, y: top - 5, "text-anchor": "middle", class: si ? "val main" : "val" }, val.toFixed(1));
         lab.dataset.k = bar.dataset.k;
         const hit = el("rect", { x: x - 1, y: T, width: bw + 2, height: ph, class: "hit" });
         hit.addEventListener("mouseenter", () => {
@@ -385,14 +390,30 @@
         hit.addEventListener("mouseleave", () => { svg.classList.remove("is-hover"); bar.classList.remove("is-on"); tip.hidden = true; });
       });
     });
-    const toggle = card.querySelector(".view-toggle");
-    toggle.addEventListener("click", () => {
-      const showTable = toggle.getAttribute("aria-pressed") !== "true";
-      toggle.setAttribute("aria-pressed", String(showTable));
-      toggle.textContent = showTable ? "Chart view" : "Table view";
-      svg.style.display = showTable ? "none" : "";
-      table.hidden = !showTable;
-    });
+  }
+
+  /* ---------------------------------------------------------------- knobs: every "episode" draws new values */
+  let knobTimer = 0;
+  function rollKnobs(box) {
+    box.querySelectorAll(".knob").forEach((k, i) => setTimeout(() => {
+      const lo = +k.dataset.lo, hi = +k.dataset.hi, dec = +k.dataset.dec, f = Math.random(), v = lo + f * (hi - lo);
+      k.querySelector(".needle").style.transform = `rotate(${(-135 + 270 * f).toFixed(1)}deg)`;
+      k.querySelector(".arc").setAttribute("stroke-dasharray", `${(100 * f).toFixed(1)} 200`);
+      k.querySelector(".kv").textContent = (lo < 0 && v > 0 ? "+" : "") + v.toFixed(dec).replace("-", "−") + k.dataset.unit;
+    }, i * 45));
+  }
+  /* step counters: read the clock of the clip they belong to */
+  document.querySelectorAll(".cnt").forEach((c) => {
+    const fig = c.closest("figure") || c.closest(".slide"), v = fig.querySelector("video"), t = c.dataset.t.split(" ").map(Number), h = c.dataset.h.split(" ").map(Number);
+    const m = c.closest(".climb") ? c.closest(".climb").querySelector(".ch") : null, n = c.querySelector(".cn"); let last = -1;
+    const tick = () => { let k = 0; while (k < t.length && t[k] <= v.currentTime) k++; if (k !== last) { last = k; n.textContent = k; if (m) m.textContent = k ? Math.round(h[k - 1]) : 0; } if (!v.paused) requestAnimationFrame(tick); };
+    v.addEventListener("play", () => requestAnimationFrame(tick)); v.addEventListener("seeked", tick);
+  });
+  function runKnobs(slide) {
+    clearInterval(knobTimer);
+    const box = slide.querySelector(".knobs");
+    if (!box || !MOTION_OK) return;
+    knobTimer = setInterval(() => rollKnobs(box), 1700);
   }
 
   /* ---------------------------------------------------------------- presenter notes
@@ -438,8 +459,9 @@
     .pv-end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#746c5e;font-size:14px}
     .pv-notes{min-height:0;overflow:auto;padding:4px 6px 30px 2px}
     .pv-notes .cue{font:400 13px/1.5 Menlo,Consolas,monospace;color:#ffb393;white-space:pre-wrap;margin:0 0 12px}
-    .pv-notes .en,.pv-notes .zh,.pv-notes .other{white-space:pre-wrap;margin:0 0 4px;font-size:1em}
+    .pv-notes .en,.pv-notes .zh,.pv-notes .other{white-space:pre-wrap;margin:0 0 9px;font-size:1em}
     .pv-notes .zh{color:#e9dfd0;border-top:1px solid rgba(242,238,229,.14);padding-top:12px;margin-top:12px}
+    .pv-notes .zh + .zh{border-top:0;padding-top:0;margin-top:0}
     body.only-en .pv-notes .zh, body.only-zh .pv-notes .en{display:none}
     body.only-zh .pv-notes .zh{border-top:0;padding-top:0;margin-top:0}
     body.big .pv-notes{font-size:19px}
@@ -502,7 +524,7 @@
     }
     pvWin = w;
     const d = w.document;
-    d.title = "WM-LOCO · Notes (private)";
+    d.title = "讲稿（只有你看得到）";
     const css = d.createElement("link");
     css.rel = "stylesheet";
     css.href = new URL("styles.css", location.href).href;
@@ -512,32 +534,32 @@
     d.body.innerHTML = `
       <div class="pv pv--float">
         <div class="pv-top"><span class="pv-n" id="pv-n"></span>
-          <span class="pv-clock"><span>talk <b id="pv-total">00:00</b></span><span id="pv-slide-box">slide <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>now <b id="pv-now"></b></span></span></div>
+          <span class="pv-clock"><span>已讲 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>现在 <b id="pv-now"></b></span></span></div>
         <div class="pv-bar"><span class="pv-title" id="pv-title"></span>
-          <button id="pv-prev" title="Previous">←</button><button id="pv-next-b" title="Next">→</button><button id="pv-lang" title="EN + 中文 / EN / 中文">EN+中</button><button id="pv-size" title="Text size">A±</button><button id="pv-reset" title="Reset timers">⟲</button></div>
+          <button id="pv-prev" title="上一页">←</button><button id="pv-next-b" title="下一页">→</button><button id="pv-lang" hidden></button><button id="pv-size" title="字号">A±</button><button id="pv-reset" title="计时清零">⟲</button></div>
         <div class="pv-notes" id="pv-notes"></div>
-        <div class="pv-foot"><div class="pv-frame pv-next" id="pv-nx" title="Next slide (click to advance)"></div>
-          <div class="pv-nt"><p class="pv-lab">Next</p><span id="pv-nexttitle"></span></div></div>
+        <div class="pv-foot"><div class="pv-frame pv-next" id="pv-nx" title="点一下翻到下一页"></div>
+          <div class="pv-nt"><p class="pv-lab">下一页</p><span id="pv-nexttitle"></span></div></div>
       </div>`;
     wirePresenter(d);
     w.addEventListener("pagehide", () => { if (pvWin === w) { pvWin = null; clearInterval(pvTimer); } });
     setTimeout(() => window.focus(), 80);       // keep the slides window the active one; keys work in both anyway
   }
   function openNotesWindow() {
-    pvWin = window.open("", "wmloco-presenter", "width=1400,height=860");
+    pvWin = window.open("", "stairs-presenter", "width=1400,height=860");
     if (!pvWin) return;
     const d = pvWin.document;
     d.open();
-    d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WM-LOCO · Presenter view (private)</title>
+    d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>演讲者视图（只有你看得到）</title>
       <base href="${location.href.replace(/#.*$/, "")}"><link rel="stylesheet" href="styles.css"><style>${PV_CSS}</style></head><body>
       <div class="pv">
         <div class="pv-top"><span class="pv-n" id="pv-n"></span><span class="pv-title" id="pv-title"></span>
-          <span class="pv-clock"><span>talk <b id="pv-total">00:00</b></span><span id="pv-slide-box">slide <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>now <b id="pv-now"></b></span></span>
-          <button id="pv-prev">←</button><button id="pv-next-b">→</button><button id="pv-lang" title="EN + 中文 / EN / 中文">EN+中</button><button id="pv-size">A±</button><button id="pv-reset" title="Reset timers">⟲</button></div>
+          <span class="pv-clock"><span>已讲 <b id="pv-total">00:00</b></span><span id="pv-slide-box">本页 <b id="pv-slide">0:00</b> <span id="pv-budget"></span></span><span>现在 <b id="pv-now"></b></span></span>
+          <button id="pv-prev">←</button><button id="pv-next-b">→</button><button id="pv-lang" hidden></button><button id="pv-size">A±</button><button id="pv-reset" title="计时清零">⟲</button></div>
         <div class="pv-main">
           <div class="pv-left">
-            <div><p class="pv-lab">Now · the shared window shows this</p><div class="pv-frame cur" id="pv-cur"></div></div>
-            <div><p class="pv-lab">Next</p><div class="pv-frame pv-next" id="pv-nx"></div><p class="pv-hint">← → / PageUp PageDown / clicker work in both windows · Space plays the slide video · click "Next" to advance · H in the slide window hides its bars</p></div>
+            <div><p class="pv-lab">观众正在看这一页</p><div class="pv-frame cur" id="pv-cur"></div></div>
+            <div><p class="pv-lab">下一页</p><div class="pv-frame pv-next" id="pv-nx"></div><p class="pv-hint">两个窗口都能翻页：← →、翻页笔。空格播放或暂停视频。幻灯片窗口按 H 隐藏上下栏</p></div>
           </div>
           <div class="pv-notes" id="pv-notes"></div>
         </div>
@@ -599,7 +621,7 @@
     const put = (id, i) => {
       const f = d.getElementById(id);
       f.replaceChildren();
-      if (i >= total) { const e = d.createElement("div"); e.className = "pv-end"; e.textContent = "End of deck"; f.appendChild(e); return; }
+      if (i >= total) { const e = d.createElement("div"); e.className = "pv-end"; e.textContent = "最后一页"; f.appendChild(e); return; }
       const c = d.createElement("div");
       c.className = "pv-canvas";
       c.appendChild(d.importNode(mirror(i), true));
@@ -608,11 +630,11 @@
     if (d.getElementById("pv-cur")) put("pv-cur", current);
     put("pv-nx", current + 1);
     const nt = d.getElementById("pv-nexttitle");
-    if (nt) nt.textContent = current + 1 < total ? `${pad(current + 2)} · ${titleOf(current + 1)}` : "End of deck";
+    if (nt) nt.textContent = current + 1 < total ? `${pad(current + 2)} · ${titleOf(current + 1)}` : "最后一页";
     const box = d.getElementById("pv-notes");
     box.replaceChildren();
     const paras = [];
-    (notesOf(current) || "(no notes)").split(/\n\s*\n/).forEach((para) => {
+    (notesOf(current) || "（这一页没有讲稿）").split(/\n\s*\n/).forEach((para) => {
       const lines = para.split("\n");
       const cue = [];
       while (lines.length && /^\[/.test(lines[0])) cue.push(lines.shift());   // [m:ss] / [HOST …] cue lines
@@ -638,7 +660,7 @@
     if (SLIDES_WINDOW) return false;
     const g = screenSplit();
     const url = `${location.href.replace(/[?#].*$/, "")}?slides#slide-${pad(current + 1)}`;
-    const w = window.open(url, "wmloco-slides", `popup,left=${g.x},top=${g.y},width=${g.sw},height=${g.ah}`);
+    const w = window.open(url, "stairs-slides", `popup,left=${g.x},top=${g.y},width=${g.sw},height=${g.ah}`);
     if (!w) return false;
     slidesWin = w;
     pauseMedia(current);
@@ -652,7 +674,7 @@
     if (PUBLIC) return;
     floatHint = document.createElement("div");
     floatHint.className = "float-hint";
-    floatHint.innerHTML = "<kbd>S</kbd><span>Press S to float your notes</span><small>按 S 打开悬浮讲稿 · 只有你看得到</small>";
+    floatHint.innerHTML = "<kbd>S</kbd><span>按 S 打开讲稿</span><small>浮在旁边，只有你看得到</small>";
     document.body.appendChild(floatHint);
     setTimeout(hideFloatHint, 25000);
   }
@@ -718,6 +740,7 @@
     fit();
     if (SLIDES_WINDOW) document.documentElement.classList.add("is-clean", "is-slides-window");
     enter(current, true);
+    runKnobs(slides[current]); preload(current);
     if (isStage) activateMedia(current);
 
     document.addEventListener("keydown", onKeydown, true);
