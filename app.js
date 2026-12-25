@@ -69,7 +69,7 @@
       }
     });
   }
-  function preload(i) { [i, i + 1].forEach((k) => { if (slides[k]) slides[k].querySelectorAll("video").forEach((v) => { if (v.preload !== "auto") v.preload = "auto"; }); }); }
+  function preload(i) { window.deckLoad(i); }
   function pauseMedia(i) { slideVideos(i).forEach((v) => { if (!v.paused) v.pause(); }); }
 
   function togglePrimaryVideo() {
