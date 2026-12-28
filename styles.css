@@ -1096,16 +1096,16 @@ h2.thanks { font-size: 80px; line-height: 1.16; font-weight: 700; letter-spacing
 .terrain-wall { top: 145px; bottom: 24px; grid-template-columns: repeat(5,minmax(0,1fr)); grid-template-rows: repeat(4,minmax(0,1fr)); gap: 8px; }
 .terrain-wall figcaption { text-shadow: 0 1px 3px #fff; padding: 14px 10px 6px; }
 
-/* Spacing for the 39-page deck. */
-#slide-08 .pts li { padding-block: 8px; }
-#slide-12 .tb td { padding-block: 12px; }
-#slide-16 .pts li { padding-block: 15px; }
-#slide-19 .tb td { padding-block: 13px; }
+/* Spacing for single pages. */
+#slide-07 .pts li { padding-block: 8px; }
+#slide-10 .tb td { padding-block: 12px; }
+#slide-15 .pts li { padding-block: 15px; }
+#slide-18 .tb td { padding-block: 13px; }
 #slide-20 .pts li, #slide-22 .pts li { padding-block: 9px; }
 #slide-25 .dg text.h, #slide-26 .dg text.h { font-size: 16px; }
 #slide-26 .crd > div { padding-block: 11px; text-wrap: balance; }
-#slide-27 .sub { font-size: 21px; }
-#slide-35 .tb td { padding-block: 12px; }
+#slide-28 .sub { font-size: 21px; }
+#slide-36 .tb td { padding-block: 12px; }
 /* ================= brand layer: the 地瓜 PPT template (white page, orange title, black logo). ================= */
 :root { --b1: #fe8024; --b2: #ff3c00; --bg: linear-gradient(90deg, var(--b1), var(--b2)); --hot: #ff3c00; --edge: rgba(255,92,31,.62); --rad: 12px; --s-wm: #ff3c00;
   --orange: #ff3c00; --orange-deep: #e03400; --orange-soft: #ffd9c7; --shell: #ecebe9; --line: rgba(23,21,18,.12); --card: 0 5px 16px rgba(255,92,31,.15); }
@@ -1203,12 +1203,19 @@ h2.huge { color: var(--hot); font-weight: 400; }
 .is-orange .cv-who, .is-orange .cv-who b { color: #fff; }
 .is-orange.m-r_bye .fx-copy--bye { left: 874px; right: 30px; width: auto; } .is-orange.m-r_bye h2.thanks { font-size: 62px; } .is-orange.m-r_bye .fx-copy--bye .sub { font-size: 18px; }
 .is-orange.m-r_bye .b-spirit { left: 700px; right: 56px; font-size: 15px; } .is-orange.m-r_bye .b-spirit span::before, .is-orange.m-r_bye .b-spirit span::after { margin: 0 5px; }
-#slide-14 .crd > div { font-size: 15.2px; line-height: 1.5; padding: 11px 15px 12px; } #slide-14 .crd > div > b { font-size: 19px; } #slide-26 .crd > div { padding-block: 9px; }
+#slide-12 .crd > div { font-size: 15.2px; line-height: 1.5; padding: 11px 15px 12px; } #slide-12 .crd > div > b { font-size: 19px; } #slide-26 .crd > div { padding-block: 9px; }
 dialog, .dialog, .toc-dialog, #toc-dialog { background: #fff; }
 .m-gw_up:not(.m-p_ustair) .fx { left: 462px; }
 .fig text, svg text { paint-order: stroke; stroke-linejoin: round; }
-#slide-35 svg text { stroke: #fdf3ee; stroke-width: 5px; }
+#slide-36 svg text { stroke: #fdf3ee; stroke-width: 5px; }
 .m-r_crowd2 .fx::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 110px; background: linear-gradient(rgba(255,255,255,.94) 30%, rgba(255,255,255,0)); z-index: 1; }
+.hard { position: absolute; left: 56px; right: 56px; top: 176px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.hard figure { margin: 0; background: #fff; border: 1.3px solid var(--edge); border-radius: var(--rad); box-shadow: var(--card); overflow: hidden; }
+.hard .pic { position: relative; height: 262px; overflow: hidden; background: #f4f1ee; }
+.hard .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hard figcaption { padding: 14px 18px 18px; min-height: 142px; font-size: 17.5px; line-height: 1.6; color: #464a4e; }
+.hard figcaption b { display: block; font-size: 23px; line-height: 1.35; color: #17181a; margin-bottom: 6px; }
+.hard figcaption b::after { content: ""; display: block; width: 34px; height: 2.5px; border-radius: 2px; margin-top: 7px; background: var(--bg); }
 
 .slide.is-loading::before { content: "视频加载中"; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; padding: 6px 9px; font-size: 12px; line-height: 1; color: #5a5a5a; background: rgba(255,255,255,.86); border-radius: 3px; opacity: 0; animation: deck-loading .2s .7s forwards; }
 @keyframes deck-loading { to { opacity: 1; } }
