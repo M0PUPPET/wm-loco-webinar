@@ -1238,6 +1238,17 @@ h2.huge small { white-space: nowrap; }
 .t4--real { top: 150px; } .t4--real .pic { height: 296px; background: #f4f1ee; } .t4--real figcaption { padding: 14px 18px 18px; } .t4--real figcaption em { font-size: 30px; color: var(--hot); }
 .dots { display: flex; gap: 7px; margin-top: 8px; } .dots i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--hot); } .dots i.no { background: none; box-shadow: inset 0 0 0 2px #8b8f93; }
 .t4-tag--real { left: 56px; top: 590px; font-size: 17px; font-weight: 400; color: #6b7074; }
+.pit { top: 178px; } .pit .pic { height: 190px; background: #faf7f4; display: flex; align-items: center; justify-content: center; } .pit .pic svg.dg { position: static; width: 100%; height: 178px; }
+.pit figcaption { min-height: 0; padding: 13px 16px 16px; font-size: 16px; line-height: 1.5; } .pit figcaption b { font-size: 19.5px; margin-bottom: 7px; } .pit figcaption em { display: block; margin-top: 7px; font-style: normal; font-weight: 700; color: #ff3c00; } .pit figcaption em::before { content: "→ "; }
+.two { display: flex; gap: 8px; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; } .two span { position: relative; flex: 1; border-radius: 9px; overflow: hidden; background: #fff; } .two img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.two i { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px 3px; border-radius: 99px; background: rgba(255,255,255,.92); font-style: normal; font-size: 13px; font-weight: 700; color: #464a4e; } .two .on i { background: #ff3c00; color: #fff; }
+.two--d { flex-direction: column; padding: 10px 44px; } .two--d span { flex: 1; } .two--d img { image-rendering: pixelated; }
+.so--pit { top: 544px; }
+.chips--s span { font-size: 13.5px; padding: 4px 9px 5px; } .chips--s span::after { height: 11px; left: 18px; } .chips--s span::before { top: calc(100% + 9px); left: 15.5px; }
+.box--c .pts li { padding: 6px 0 7px; font-size: 16px; line-height: 1.5; } .box--c .pts li b { font-size: 18.5px; }
+.dr3 { position: absolute; left: 56px; right: 56px; top: 374px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+.dr3 h4 { margin: 0 0 7px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; color: #ff3c00; } .dr3 h4::after { content: ""; flex: 1; height: 1.6px; background: linear-gradient(90deg, var(--b1), var(--b2)); }
+.dr3 .c { margin-bottom: 6px; padding: 5px 14px 7px; background: #fff; border: 1.3px solid var(--edge); border-radius: 12px; box-shadow: var(--card); } .dr3 .c b { margin-right: 10px; font-size: 17.5px; color: #17181a; } .dr3 .c span { font-size: 14.5px; color: #6b7074; } .dr3 .c p { margin: 1px 0 0; font-size: 15.5px; line-height: 1.45; color: #343a3f; font-variant-numeric: tabular-nums; }
 
 .slide.is-loading::before { content: "视频加载中"; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; padding: 6px 9px; font-size: 12px; line-height: 1; color: #5a5a5a; background: rgba(255,255,255,.86); border-radius: 3px; opacity: 0; animation: deck-loading .2s .7s forwards; }
 @keyframes deck-loading { to { opacity: 1; } }
