@@ -332,7 +332,7 @@
     const svg = card.querySelector("svg");
     const tip = card.querySelector(".chart-tip");
     const table = card.querySelector(".chart-table");
-    const cats = ["楼梯", "断桥", "梅花桩", "独木桥"];
+    const cats = ["楼梯", "沟壑", "梅花桩", "独木桥"];
     const series = [
       { name: "PPO 基线", color: "#b9bcbf", v: [89.9, 0.0, 0.0, 0.0] },
       { name: "WM-LOCO", color: "var(--s-wm)", v: [94.0, 96.0, 96.9, 92.1] }
