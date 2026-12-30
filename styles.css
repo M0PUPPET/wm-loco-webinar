@@ -1253,6 +1253,7 @@ h2.huge small { white-space: nowrap; }
 .ppo-h { margin: 0 0 6px; font: 700 21px/1.3 var(--sans); color: var(--hot); } .pts--row li { display: grid; grid-template-columns: 152px 1fr; align-items: baseline; padding: 8px 0 9px; font-size: 16.5px; } .pts--row li b { font-size: 18.5px; }
 
 .paperfig { background: #fff; border: 1.3px solid var(--edge); box-shadow: var(--card); } .paperfig img { object-fit: contain; }
+.cases--l figure { height: 168px; }
 
 .slide.is-loading::before { content: "视频加载中"; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; padding: 6px 9px; font-size: 12px; line-height: 1; color: #5a5a5a; background: rgba(255,255,255,.86); border-radius: 3px; opacity: 0; animation: deck-loading .2s .7s forwards; }
 @keyframes deck-loading { to { opacity: 1; } }
